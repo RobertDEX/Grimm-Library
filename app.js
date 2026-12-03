@@ -1,893 +1,139 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  doc,
-  updateDoc,
-  deleteDoc,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+"use strict";
+// Complete supplied Grimm Studies manuscript, embedded for offline reading.
+const SEED = [{"id":"grimm-001","number":1,"title":"The Beowolf","classification":"Lupine class; pack-hunting Grimm","text":"### Anatomy and habits\n\nThe Beowolf is a tall, remarkably lean creature, capable of locomotion on either two or four limbs. The black hide is interrupted by pale, red-veined ossifications, particularly over the skull and back. Six luminous eyes are visible within the facial mask. The neck and abdomen of the younger specimens are relatively poorly protected. The claws and teeth are disproportionately long for an animal of comparable build.\n\nI have seldom found a Beowolf entirely alone. A pack will spread around a prospective victim with surprisingly little apparent communication. Young individuals are nevertheless impetuous and tend to approach along a straight line. They persist after injuries which would discourage an ordinary wolf, and I have yet to observe anything resembling ordinary fatigue during an attack. As with other Grimm, negative emotion is a reliable attractant.\n\n### Blood fury\n\nThe death of an individual produces a striking change in its surviving companions. They become quicker and more vigorous, and their aggression increases appreciably. I have watched eight Beowolves become three, only to find the three substantially more troublesome than the original pack. Whether something is transferred from the dying Grimm or whether the death merely stimulates a response in the others is a question I have not satisfactorily answered. I use *blood fury* as a descriptive term for the phenomenon.\n\nA prolonged engagement consequently favours the surviving Beowolves. Their poor armour and predictable approach are best exploited before the response has accumulated; narrow passages also limit their ability to surround a Huntsman.\n\n### Alpha Beowolf\n\nAn Alpha is distinguishable by its greater height and the overlapping plates extending from the skull along the spine. It is less agile than the younger forms, but its strength is considerable. An Alpha frequently remains behind the first line of its pack, observing the reaction of its quarry before approaching. Killing the Alpha has repeatedly disrupted pack organisation. I regard the individual directing the hunt as a more useful indicator of rank than size alone.\n\n### Grendel Beowulf\n\nI have encountered two of these Elders, one deliberately and the other through a regrettable error in navigation outside Vale. In both, armour covered nearly the entire body. They were enormous and markedly patient. The blood-fury response of the surrounding pack was unusually pronounced. A Grendel should be reported and dealt with by a properly assembled force rather than pursued on an ordinary patrol.\n\n*Field recollection.* In my younger days, twenty Beowolves drove me against a ravine. I dispatched eight and was feeling rather splendid about my performance until the remaining twelve descended upon me. I acquired a healthy respect for the Alpha's position in a pack that afternoon. I also learnt to defer congratulating myself until I was no longer surrounded.","titan":false},{"id":"grimm-002","number":2,"title":"The Ursa","classification":"Ursine class; forest-dwelling Grimm","text":"### Ursa Minor\n\nThe Ursa is readily identified by its heavy quadrupedal frame, coarse black fur and bony plates along the shoulders and spine. It is usually solitary, although two or three may occupy the same tract of woodland. Its ordinary means of attack are the forelimbs, jaws and a direct charge. The forelimbs have tremendous striking power, while the dorsal armour resists even quite substantial blows. The flanks and abdomen of a Minor remain comparatively soft.\n\nThe charge deserves particular attention. Once an Ursa has gathered momentum, injury does remarkably little to alter its course. I cannot determine whether its apparent insensitivity to pain at this point is peculiar to the species or a consequence of its fixation on the target. It will go through a wall or a tree without appreciably changing its intentions. Its turning ability, however, is poor. An Ursa which has missed a charge must bring a considerable body to a halt before it can face its quarry again.\n\n### Ursa Major\n\nThe Major carries thicker armour extending down the sides of the trunk. The exposed region of the abdomen is therefore considerably smaller, and its increased strength is accompanied by a somewhat quicker recovery after a charge. Its ability to absorb punishment makes repeated frontal blows particularly unprofitable. I would expect a competent second-year student to manage a Minor with good footwork; I would not make the same assumption about a Major.\n\n### Ursa Callisto\n\nThe older form has interlocking armour over most of its body and carries itself lower than its younger relatives. This posture protects what little remains exposed underneath. Of particular interest is its reluctance to charge without first testing its opponent. A Callisto will feint, circle and wait in a fashion quite unlike the Minor. A narrow woodland passage is a wretched place to meet one.\n\n*Personal note.* I once attempted to arrest the charge of a Major with my own considerable strength. Twelve trees were inconvenienced by the result. I have since adopted the scientifically superior practice of standing elsewhere.","titan":false},{"id":"grimm-003","number":3,"title":"The Creep","classification":"Reptilian class; territorial ambush Grimm","text":"The classification is provisional. The Creep has a reptilian appearance, but I know of no natural animal which corresponds closely to its anatomy. It has a low, bipedal body, an irregular gait and a prominent tail. The common form is lightly ossified, with much of the trunk exposed. Its usual means of attack are a sudden lunge and a lateral sweep of the tail.\n\nCreeps make remarkably good use of broken ground. A specimen moving through roots, rubble or dense woodland often approaches by a route which is difficult to observe from a human vantage point. Whether this is a sensory adaptation or learned familiarity with the territory is unclear. The advantage disappears almost entirely in open country. They are found in loose aggregations, particularly in districts with a long history of negative emotion; finding one does not establish that the locality contains only one.\n\nA Creep surprised in the open is fragile enough to be dispatched with a clean blow. Its first lunge is usually its best opportunity. The tail, despite the relatively slight build of the creature, is capable of knocking a Huntsman down.\n\n### Alpha and Elder forms\n\nThe Alpha develops longer, denser dorsal spines and a considerably stronger tail. In a group it commonly allows the younger Creeps to attack before committing itself, apparently using their encounter to judge the quarry's defences.\n\nThe Elder specimens I have encountered in remote wilderness were heavier and less inclined to conceal themselves. Their dorsal spines had developed into substantial armour and the tail was correspondingly massive. The ambush behaviour which characterises the young is much less evident in old individuals. The underside remains the least protected region. I find the change from an elusive, slender creature to a heavily armoured one particularly interesting; one wonders how much of the original behaviour survives when it is no longer necessary.","titan":false},{"id":"grimm-004","number":4,"title":"The Boarbatusk","classification":"Boar class; armoured charging Grimm","text":"Four eyes, an exceedingly broad body, and a pair of upward-curving tusks distinguish the Boarbatusk. The plates over its back and sides interlock when the animal curls itself into a ball. Its abdominal covering is much thinner, a necessary accommodation, I suspect, for the considerable flexion involved in its rolling attack.\n\nDuring a roll the tusks act as a rotating boring surface. I have seen the resulting drill charge penetrate compact earth, masonry and reinforced doors. The ordinary Boarbatusk travels along a fixed course once it has committed. It must decelerate and recover its footing afterwards; the resulting exposure of the underside is brief but quite unmistakable. Blocking the roll with a weapon or relying on a wall to stop it are both poor alternatives to moving out of its path.\n\n### Arymanthian Boarbatusk\n\nIn the Alpha form, armour develops even over portions of the belly. Its tusks are longer and the roll is faster. I have observed an Arymanthian abandon a roll upon seeing its quarry evade it, then turn and strike before the Huntsman could take advantage of the expected recovery. This is a departure from the rigid movement of the common form and merits more study.\n\n### Calydonian Boarbatusk\n\nThe Elder bears layered plates extending around the ventral surface. Some specimens have a secondary set of tusks or branching tusks, adding considerably to the destructive force of the roll. The exposed abdominal area persists, albeit greatly reduced. The size of an individual's tusks and the extent of its armour are the most useful means of recognising this form in the field.\n\n*From my first class at Beacon.* A gentleman attempted to interrupt the roll with a roundhouse kick. He recovered. The lecture theatre wall required three applications of plaster. I cannot recommend his contribution to experimental Grimm anatomy.","titan":false},{"id":"grimm-005","number":5,"title":"The Goliath","classification":"Elephant class; long-lived terrestrial Grimm","text":"The youngest Goliaths for which I have reliable records were already decades old. I have therefore made no attempt to describe a juvenile form. An encounter with even a relatively young individual is quite beyond the usual requirements of a Huntsman's patrol.\n\nThe body is elephantine, of prodigious height and mass, with a pair of sweeping pale tusks. The skull and dorsal surfaces carry the thickest armour I have personally examined on a ground-dwelling Grimm. The eyes are comparatively small and exposed. A Goliath is slow to turn, but has sufficient strength to dismantle a structure with its tusks or body. Its presence frequently attracts other Grimm, presumably through the fear it occasions in nearby populations.\n\n### Memory and transmission of experience\n\nA Goliath may abandon a difficult encounter, wait several days and resume its advance after the opposition has withdrawn. Observations suggest that it remembers effective weapons and familiar defensive arrangements. More remarkable still are reports of older individuals instructing younger ones. I have not established the means of this transmission, but if the accounts are correct, the death of a Goliath represents the loss of knowledge accumulated over a substantial portion of the history of the territory.\n\n### The Ancient Goliath\n\nMy colleague Bartholomew Oobleck describes the oldest Goliaths as creatures which have exchanged active aggression for permanence. Their skull armour and tusks continue to develop, leaving the eyes deeply recessed. An individual may ignore a Huntsman entirely unless threatened. Some have occupied the same territory for centuries. Ranged and mobile teams may exploit the limited turning speed of a younger Goliath; an Ancient warrants military assistance and should be left unmolested while that assistance is arranged.\n\nI have faced a Goliath directly on one occasion. It examined me for a time and then altered its course. My pride inclines me to credit this to my reputation. The more plausible biological explanation is that it had no particular interest in me.","titan":false},{"id":"grimm-006","number":6,"title":"The Nevermore","classification":"Avian class; aerial Grimm of the Vale territories","text":"### Common Nevermore\n\nA large corvid-like Grimm, with a pale cranial crest and black plumage. Its ability to shed individual feathers at high velocity is peculiar to the line. The feathers remain stable in flight and lodge deeply in the ground, often obstructing movement after the initial barrage. Repeated passes over the same ground suggest that the Nevermore makes use of these obstructions. I have seen ground-based Huntsmen become progressively confined by the remnants of successive volleys.\n\nThe other principal attack is a dive with the armoured skull directed at the quarry. The trajectory of a young Nevermore is relatively fixed after commitment. At the base of the skull, where the headpiece terminates, the neck is poorly protected. Its great wings also limit its manoeuvrability among tall trees and in narrow ravines. These are useful features to remember for those without an effective ranged weapon.\n\n### Yatagarasu Nevermore\n\nThe Alpha has a broader, heavier crest and larger feathers. It circles at a greater altitude than the common form and is much less easily induced to dive. It also carries its head in such a way as to protect the exposed neck for much of its flight. A barrage from a Yatagarasu may leave substantial obstacles across an entire approach.\n\n### Morrigan Nevermore\n\nThe Ancient form possesses a crest extending down the neck and feathers of truly extraordinary dimensions. On one occasion I mistook the shadow of a Morrigan for an approaching storm. Unlike the younger forms, it does not continually expend its plumage. It appears to study its quarry and select an advantageous moment for a single, accurately directed dive. The wing articulations are more accessible than the neck at this scale. I would advise observation from a distance and an organised ranged response; an attempt to reach the neck during a dive is a quite unnecessary experiment in gravity.","titan":false},{"id":"grimm-007","number":7,"title":"The Death Stalker","classification":"Arachnid class; heavily armoured ambush Grimm","text":"The Death Stalker is scorpion-like, with eight rapid walking limbs, two large grasping pincers and a curved tail terminating in a luminous yellow-green sting. Its external armour is particularly dense across the dorsum and pincers. The creature is unusually mobile in relation to its mass and is quite capable of following a Huntsman through a cave or other cramped terrain.\n\n### The venom apparatus\n\nThe light emanating from the sting appears associated with the venom itself. It is conspicuous in darkness and is often the first visible part of the animal. I have not obtained a reliable analysis of the substance. Field accounts indicate that direct injection is frequently lethal and even superficial exposure is dangerous. Surfaces which have been struck may remain contaminated for a time.\n\nThe tail is elevated and arched before a strike. Its base and the unarmoured eyes are the most accessible vulnerable regions; damage to the sting deprives the animal of its principal means of envenomation. The pincers are also dangerous in their own right. An ordinary specimen is quite sufficient reason to assemble a team.\n\n### Alpha Death Stalker\n\nThe eyes are more recessed in this form, the pincers proportionally larger. The Alpha's manner of using the tail is distinct. Rather than striking repeatedly, it often restrains the quarry first and employs the sting only after it has secured a position. Reports suggest a more rapid venom action in these specimens, although I have insufficient data to establish a difference in composition.\n\n### Orion Death Stalker\n\nThe Ancient possesses near-continuous armour and a remarkably conspicuous sting. There are consistent reports of its venom interfering with Aura in a way not observed in the younger forms. I record this as an observation requiring verification, not an established mechanism. Any team sent to investigate an Orion should be equipped specifically for its envenomation hazard.\n\n*Personal recollection.* A Death Stalker and I once shared a cave with a very low ceiling. I emerged; portions of the cave did not. The experience was invaluable in teaching me the folly of allowing an arachnid to dictate the dimensions of one's workspace.","titan":false},{"id":"grimm-008","number":8,"title":"The Beringel","classification":"Great ape class; generally solitary Grimm","text":"The Beringel walks on its knuckles when unhurried and adopts an upright posture during aggression. The chest and forelimbs are exceptionally developed. Armour is concentrated around the face, shoulders and hands, leaving the abdomen and flanks exposed in the common form. The plated knuckles are capable of breaking stone. Individuals also throw branches, rocks and occasionally other Grimm with surprising accuracy.\n\nThe considerable intelligence of this species is evident even in younger specimens. It watches a Huntsman's movements and will alter its approach when an attack has proved unsuccessful. The overhead blow is slow enough to be anticipated, and sustained fire Dust has repeatedly produced an avoidance response.\n\nWhen both fists are driven into the ground, a shockwave travels outward through the substrate. The raising of both arms provides a useful indication of the impending impact. This behaviour, commonly called the *ground pound*, is more troublesome on level, continuous ground than in terrain which permits an observer to remain elevated.\n\n### Alpha Beringel\n\nArmour extends down the flanks, and the ground shock travels farther with less preparation. An Alpha is content to circle and throw debris for an extended period, apparently waiting for exhaustion or diminishing Aura before approaching. I have found patience to be the most important difference between it and the younger animal.\n\n### Harrambe Beringel\n\nNamed in honour of the gorilla Faunus Huntsman who first documented the form. The Elder's chest is plated, the abdomen remaining the most reliable exposed region. Its forelimb reach is exceptional. I have seen the impact of its fists produce fissures in solid rock. At this stage the stability of the ground itself becomes a matter of concern. The field methods used successfully against a young Beringel should not be assumed adequate against a Harrambe.","titan":false},{"id":"grimm-009","number":9,"title":"The Griffon","classification":"Hybrid avian class; aerial pack-hunting Grimm","text":"The Griffon has a leonine trunk, a birdlike head and functional wings. Its facial and shoulder armour is comparatively light beside that of the Nevermore. Although quite capable of fighting on the ground, it is seldom found there while hunting. Griffons ordinarily occur in groups; their calls carry far beyond visual range.\n\nThe characteristic hunting pattern consists of successive dives from different altitudes and directions. A single dive is readily anticipated once the individual has committed itself. In a group, however, a second Griffon commonly begins its approach before the quarry has recovered from the first. I have observed considerable disruption of this pattern when two individuals are forced into the same line of approach. Reducing the number also reduces the continuity of the attack.\n\n### Alpha Griffon\n\nThe larger, more heavily plated Alpha frequently remains above the group rather than joining its regular dives. Its movements coincide with changes in the positions of its companions, and the group reorganises promptly after an individual is lost. Removal of the Alpha has been followed by an abrupt loss of coordination. The nature of the communication remains uncertain.\n\n### Horus Griffon\n\nThe Elder appears to operate independently of the rotation below. It circles at a considerable height and descends when an opportunity presents itself. Its dive approaches the force of a Nevermore's skull-first attack; unlike a Nevermore, it can alter its course during descent. Any account of a Griffon flock should therefore include an examination of the airspace above the visible group. It is remarkably easy to become preoccupied with the birds at one's own altitude.","titan":false},{"id":"grimm-010","number":10,"title":"The King Taijitu","classification":"Serpent class; two-headed Grimm","text":"The most conspicuous feature of the King Taijitu is, naturally, the possession of two heads, one pale and one black. Both can pursue separate objects simultaneously. The arrangement permits an attack from two directions while the body coils around whatever has been seized. The reach of the heads in a lunge is considerably greater than their position at rest suggests.\n\nThe younger Taijitu offers a rare instance in which the division of apparent intelligence between anatomical structures is a disadvantage. Both heads sometimes attempt to occupy the same space or approach the same quarry from incompatible angles. A Huntsman can exploit this by keeping the heads on the same side of the body's midpoint. Open ground also limits the animal's ability to employ its coils. The ventral scales of the white head are consistently somewhat thinner than those of the black.\n\n### Apep King Taijitu\n\nThe Alpha is longer and thicker, with more powerful constriction and a smaller difference in the armour of the two heads. The heads show appreciably less interference with one another. It is as though the two parts have acquired a familiarity through prolonged association, although I hesitate to attribute any particular mental process to them.\n\n### Orochi King Taijitu\n\nThe Ancient's body is of such girth that it can obstruct an entire passage. The two heads operate in concert to a degree not observed in the common form. The familiar weakness of competing movements is consequently much less useful. There are reports of Orochi specimens developing additional heads. I have no adequate series of observations on these individuals and would appreciate a detailed description from anyone who observes one at a sensible distance. Please do not remain in its company merely to oblige me.","titan":false},{"id":"grimm-011","number":11,"title":"The Geist","classification":"Spectral class; material-possession Grimm","text":"A Geist in its exposed state is a small, fragile, dark mass with pale bony projections. It animates inorganic material to construct a much larger body, and its physical capabilities depend to a considerable extent on what is present in the locality. Stone, timber, ice, discarded metal and armour have all been employed. A quarry is therefore a much more favourable habitat for a Geist than a clear field.\n\nThe construct moves with a rough approximation of ordinary articulated movement, although its weight and the nature of the material impose limitations. Destruction of the outer body is insufficient if the Geist escapes and occupies another. Elemental Dust, particularly appropriate applications of fire, and sufficient disruption of the construct may force the exposed creature out. Its exposed form is relatively easy to destroy.\n\nThe Arma Gigas merits separate mention as a mutated Geist form with a particular aptitude for inhabiting armour. It displays weapon use and defensive positioning beyond what is usual in an ordinary animated construct.\n\n### Alpha Geist\n\nThe exposed animal is larger. It animates a greater mass with improved mobility, is more selective about its materials and is harder to dislodge. The interval between abandoning one body and occupying another is also shorter.\n\n### Weltgeist\n\nThe older form raises a difficult question concerning the limits of possession. Inhabited material develops protrusions and structural alterations which were not present in the original substrate. A stone construct may acquire a shape considerably better suited to movement than the stones from which it was assembled. Whether the Weltgeist creates new material or merely rearranges what it finds has not been established. The exposed core remains vulnerable; getting it to relinquish its increasingly well-adapted body is the difficulty.","titan":false},{"id":"grimm-012","number":12,"title":"The Lancer","classification":"Insectoid class; aerial swarm Grimm","text":"The common Lancer resembles a wasp of approximately human length. The body is segmented, with a relatively fragile abdomen and thin wings. Its terminal sting is detachable and can be propelled over a considerable distance. A replacement develops after discharge; the precise interval varies and is worth observing during an encounter.\n\nThe Lancers' swarm behaviour is of greater interest than their individual anatomy. A group selects an area and releases a volley into it, then closes upon the occupants after their Aura has been weakened. The two phases occur in recognisable succession. Unpredictable movement and well-directed Dust can disrupt the formation before it completes the sequence. A single isolated Lancer, particularly one with damaged wings, is comparatively manageable.\n\n### Queen Lancer\n\nThe Queen is larger, with thicker wing plating and a more substantial projectile. It appears to direct the timing and distribution of the swarm's attacks, adjusting subsequent movements according to the response to the first volley. When the Queen is killed, the swarm remains aggressive but loses much of its organisation. The title *Queen* denotes its observed function. It should not by itself be taken as evidence of a reproductive role resembling that of ordinary wasps.\n\n### Empress Lancer\n\nAn Empress remains conspicuous above the body of the swarm and directs individual stinger shots at particularly troublesome opponents. The projectile is comparable in force to a Dust round; regeneration also appears quicker. In the presence of both swarm and Empress, one can be very effectively occupied by the former while the latter remains quite free to observe one's movements. An examination of the airspace above the Queen is consequently worthwhile.","titan":false},{"id":"grimm-013","number":13,"title":"The Sea Feilong","classification":"Serpentine class; marine and atmospheric Grimm","text":"The Sea Feilong is a long, scaled Grimm equipped with collapsible wings and prominent tendrils around the head. It moves freely between open water and the air, and is chiefly recorded near coasts and along maritime routes. The dorsal surface is more heavily plated than the belly. The wings create considerable displacement of air, sufficient to interfere with smaller aircraft, and the body itself is employed as a ram.\n\n### Electrical discharge\n\nThe Sea Feilong produces a directed lightning discharge. Injury to the tendrils interrupts this ability temporarily, suggesting an association with its generation or direction. I have not established which. Water and metal conduct the discharge beyond its immediate point of contact, making a maritime engagement particularly hazardous. Rubber soles, as I learnt to my disappointment, are not a complete solution.\n\n### Alpha Sea Feilong\n\nThe Alpha is longer and quicker and its lightning is more accurately directed. The tendrils are harder to damage, and the creature is inclined to remain at a distance which favours its discharge rather than close engagement. Its ram carries enough mass to severely damage an airship already destabilised by its wingbeats.\n\n### Bakunawa Sea Feilong\n\nThe Ancient form has partly plated tendrils and a body capable of inflicting extensive structural damage. Its discharge spreads through the surrounding water over a considerable area. Even when the tendrils are damaged, the interruption is shorter than in younger specimens. A vessel of any ordinary construction within that area is a poor observation platform. An encounter with a Bakunawa is a matter for a naval force, and should be reported as such.","titan":false},{"id":"grimm-014","number":14,"title":"The Sphinx","classification":"Hybrid class; aerial Grimm","text":"The Sphinx is a large winged, leonine Grimm with a serpentine tail bearing an independently striking head. The face and chest are heavily plated. The primary head produces a sustained stream of fire, while the tail is capable of biting during that discharge. The arrangement is unusual even amongst composite Grimm, since neither structure appears to interfere appreciably with the other.\n\nThe fire is directed chiefly forward and cannot be projected behind the body or at extreme lateral angles. The snake tail is less armoured than the trunk. The wings offer a considerable positional advantage in open terrain, but are less useful in confined surroundings. I recommend that any team examining this animal assigns separate observers to the head and tail; it is quite impossible to attend properly to both from a single position.\n\n### Alpha Sphinx\n\nThe Alpha possesses denser facial and chest armour, longer-lasting fire streams and a more forceful, apparently more venomous tail bite. Its use of the tail is no longer purely opportunistic. One structure will often drive a Huntsman into the reach of the other. The consistency of this behaviour suggests learning.\n\n### Elder Sphinx\n\nThe Elder tends towards short, accurately placed emissions of fire rather than prolonged streams. The tail shows an increasing degree of independent behaviour, sufficient that it is difficult to determine where the initiative of the main body ends and that of the tail begins. I have found it useful to regard the two structures as distinct opponents for the purposes of an engagement, although anatomically they are part of the same creature.","titan":false},{"id":"grimm-015","number":15,"title":"The Apathy","classification":"Wraith class; psychological Grimm","text":"There is little in the outward anatomy of an Apathy to suggest the danger it presents. It is slender, humanoid and poorly armoured, with elongated hanging arms and a hollow, distorted face. Its movements are slow. A sufficiently forceful blow will readily destroy it. This is of small comfort to anyone who has lost the inclination to deliver that blow.\n\n### Effects of proximity\n\nExposure produces a progressive diminution of motivation. Subjects report indifference to their duties, companions and personal safety without the pain or alarm normally associated with a Grimm attack. A group produces a compounding effect. The characteristic screech can bring about a much more acute and rapidly incapacitating response. Strong emotional engagement appears to offer some resistance, and sustained fire is effective against the body itself.\n\nThe mechanism of this influence is unknown. A peculiar absence of concern in circumstances which would ordinarily warrant it is sufficient reason to suspect an Apathy, even in the absence of a visible animal.\n\n### Alpha Apathy\n\nThe larger form produces a stronger effect across a wider area. Its vocalisation incapacitates at ranges beyond those of the common form. Nearby Apathy tend to gather in arrangements which maximise the affected area, possibly through interaction between their respective fields. I have no evidence of direct communication.\n\n### Elder Apathy\n\nReports describe an effect reaching a settlement's perimeter before the Grimm itself became visible. Its physical fragility does not appear to change significantly with age. The obstacle lies in approaching it with sufficient will intact to do anything.\n\n**Standing instruction — Peter Animus Port, Twelve-Star Decorated Huntsman.** On confirmation of an Elder Apathy, evacuate the surrounding settlements and request aerial bombardment of the affected area extending approximately two kilometres in every direction from the sighting. No ground team is to approach merely to confirm the observation. I have no intention of losing people to a creature they could have killed had they been permitted to care.","titan":false},{"id":"grimm-016","number":16,"title":"The Imp","classification":"Wraith-kin; scout and swarm Grimm","text":"The Imp is small and hunched, with cranial and shoulder spines. The arms can extend abruptly to two or three times their apparent reach. The lunge is commonly accompanied by a shrill cry. When several individuals vocalise together, their subsequent lunges are frequently simultaneous. The cry may serve a coordinating function as well as a disorienting one.\n\nImps are physically fragile, but their erratic locomotion and tendency to gather make an encounter much less straightforward than their size suggests. In a confined space, the cumulative noise may be as troublesome as the extended limbs. An isolated individual is generally not difficult to dispatch once its striking distance is understood.\n\n### Alpha Imp\n\nThe Alpha has a longer reach and produces a more powerful cry, capable of briefly disturbing coordination even in a Huntsman with intact Aura. Group attacks occur with greater regularity in its presence.\n\n### Elder Imp\n\nI have encountered the Elder form only in districts with longstanding concentrations of residual negativity. It is larger, and its extension of the arms is sufficient to surprise even a person familiar with the common Imp. Its voice has been associated with temporary disruption of Aura projection. Curiously, the body remains fragile despite the considerable development of its other abilities. Adequate hearing protection and attention to the leader of the group are important precautions.","titan":false},{"id":"grimm-017","number":17,"title":"The Nuckelavee","classification":"Equine–Imp hybrid; advanced Grimm","text":"The lower body resembles an enlarged Dread Horse. From the place ordinarily occupied by the neck rises a humanoid torso of Imp-like anatomy, furnished with long, extensible arms. I am unable to say whether this arrangement represents a fusion or an independent line of development. No juvenile specimen has been reliably recorded; every documented Nuckelavee is already capable of considerable destruction.\n\nThe equine portion provides speed and endurance, while the upper portion extends the animal's striking range well beyond the apparent reach of its body. The latter is also less heavily protected. The length of the limbs can leave them exposed when fully extended. Nuckelavees stalk and pursue particular targets with a persistence which sometimes becomes fixation, and they exhibit memory and a capacity to anticipate escape routes.\n\n### Vocalisation\n\nThe roar produces a concussive effect together with a brief impairment of concentration and decision-making. Witnesses commonly describe a momentary inability to act. The preparation is visible, and hearing protection can lessen, though not eliminate, the effect. The precise relation between the physical and psychological effects has not been determined.\n\n### Elder Nuckelavee\n\nIn the Elder, the increase in limb reach and the force of the roar are accompanied by more sophisticated pursuit behaviour. Its speed remains extraordinary. Surviving teams describe being separated and driven towards particular routes in a manner suggestive of deliberate arrangement. A single Huntsman should not attempt to establish the accuracy of those accounts by personal experiment. Even the youngest known Nuckelavee warrants an experienced team.","titan":false},{"id":"grimm-018","number":18,"title":"The Centinel","classification":"Centipede class; transformative pack Grimm","text":"The Centinel is a segmented, many-legged creature furnished with bladed forelimbs. It projects a corrosive fluid which damages both material and Aura. Its forelimbs are employed in rapid alternating strikes. In groups, the coordination bears some resemblance to that of a Beowolf pack. The junctions between segments are thinly protected, and injury to them substantially impairs movement. The middle of the body is beyond the easiest reach of both the acid and the forelimbs.\n\n### Transformation into the Cenitaur\n\nA Centinel may reorganise into a Cenitaur if permitted to survive for a sufficient period during an encounter. The resulting form is larger and quicker, with more potent acid projection and additional capabilities. I have not established what initiates the change. The speed with which the individual is dealt with is unusually important in this line.\n\n### Alpha Centinel\n\nThe Alpha has heavier arm blades and more accurately directed acid. The interval preceding transformation appears reduced. Its group also attacks in sequences which make it difficult to concentrate upon an individual approaching transformation.\n\n### Elder Centinel\n\nThe existence of an Elder still in the Centinel form complicates the proposed developmental sequence. It is larger, substantially plated and possesses especially potent acid. Some condition must either delay or prevent the transformation in these individuals. I do not know whether that condition is environmental or inherent to the specimen, nor whether an Elder remains capable of becoming a Cenitaur. I would prefer that such a question be investigated through records rather than by deliberately allowing one to transform in the company of a field team.","titan":false},{"id":"grimm-019","number":19,"title":"The Manticore","classification":"Hybrid class; aerial assault Grimm","text":"The Manticore possesses a leonine body, avian wings and a scorpion-like terminal sting. Its armour is concentrated at the face and shoulders. It projects compact masses of fire, uses its body as a ram in flight and employs both claws and sting at close quarters. The fire ignites surfaces and produces cumulative thermal damage to Aura; the individual fireballs do not appear to explode upon impact.\n\nThe breadth of its capabilities makes it difficult to identify a wholly favourable distance from which to study or engage it. Damage to the wings markedly limits its mobility and aerial positioning. They are generally the most useful initial target.\n\n### Alpha Manticore\n\nIncreased armour, stronger wings and more rapid projection of larger fireballs accompany development. An Alpha frequently begins with fire and approaches only after weakening the quarry's Aura, changing readily between aerial and terrestrial movement. The sequence is considerably more deliberate than in a young Manticore.\n\n### Elder Manticore\n\nThe Elder can maintain pressure with its fire, wingbeats and tail in close succession or in combination. Its wings displace sufficient air to disturb a Huntsman's footing. The physical impact of the sting approaches that of a Death Stalker, although available observations suggest less potent venom. At this age a team must account for the entire animal rather than assume that proficiency against one of its component weapons will suffice.","titan":false},{"id":"grimm-020","number":20,"title":"The Leviathan","classification":"Giant class; coastal Grimm","text":"The Leviathan is an immense marine and coastal Grimm whose heavy armour, mass and ability to project fire place it beyond the means of an individual Huntsman. Its emergence near populated coastlines is reason enough to begin organising evacuation. It moves with considerable deliberation and requires time to alter its course. The sea provides an avenue of withdrawal which terrestrial forces cannot readily follow.\n\nThe fire discharge is of an altogether greater scale than that of the Sphinx or Manticore. Conventional Huntsman weapons have little effect upon the main armoured surfaces. Military engagements may exploit its poor turning speed. Silver-Eyed warriors have demonstrated a degree of effectiveness against Grimm of these dimensions which ordinary weapons have not matched.\n\n### Ancient Leviathan\n\nThe available accounts suggest that the fire and physical movement of an Ancient are capable of altering conditions across a substantial region of coastline. I have included this form for recognition and reporting, not because I believe a student ought to prepare for single combat with one. I strongly advise every Huntsman assigned to a coastal settlement to familiarise himself with the local evacuation arrangements before he is required to employ them.\n\nThe Titan Leviathan is considered separately later in this volume.","titan":false},{"id":"grimm-021","number":21,"title":"The Minos","classification":"Bovine class; three documented or reported developmental forms","text":"### Minor Minos\n\nThe Minor stands approximately twice the height of an adult human. Its powerful hindquarters, curved forward horns and heavily built skull give it a formidable charge, although the armour remains irregular and incomplete. The eyes and neck articulations are poorly protected. A young Minos is readily induced to overextend itself and is slow to recover once its forward momentum has been interrupted. Its extraordinary acceleration is best appreciated from the side.\n\n### Major Minos\n\nThe Major's armour is fully developed over the chest, shoulders and spine. The horns develop luminous fissures, and the creature's strength permits both destructive charging and sustained grappling. It is considerably more aware of its surroundings than the Minor. It often directs quarry into favourable terrain before commencing a charge, interspersing these approaches with close physical attacks. The increase in mass reduces its turning speed. The shoulder and knee joints remain vulnerable, and heat appears to accumulate in the articulations during prolonged exertion.\n\n### Elder Minos\n\nThe Elder is believed to be extinct, largely owing to the regular culling of the younger stages. Its description rests on historical accounts. These suggest a dual-form animal capable of adopting a berserker state in which the aggression characteristic of the Minor is accompanied by the power and experience of a much older Grimm. Whether this transformation is voluntary has not been established, though the accounts are suggestive of it.\n\nI would be delighted to obtain more satisfactory documentation of the Elder, provided that documentation has been gathering dust in an archive rather than gathering strength in a forest.","titan":false},{"id":"grimm-022","number":22,"title":"The Patho-Algae","classification":"Unregistered aberrant Grimm; designation provisional","text":"Professor Ruben has suggested the name *Harmonizing Grimm*, an excellent description of its outward effect. It does not yet appear in the official catalogues. I include it on the strength of direct observation.\n\nThe Patho-Algae is a tall, drifting, vaguely humanoid form with trailing dark masses resembling submerged vegetation or wet fabric. I have observed no ordinary hunting behaviour. It traverses territories over periods of months, accompanied by other Grimm. Within its vicinity, the usual aggression of those Grimm is greatly diminished, and individuals remain at rest despite the presence of humans or Faunus. Their rate of development, however, appears appreciably accelerated.\n\nI once stood within twenty feet of a specimen. Several Beowolves remained seated and a Nevermore rested in a tree. The sight was so contrary to everything I had learnt about the Grimm that I spent a good deal of time simply watching them. I cannot tell whether the animals are pacified or whether their usual response to negative emotion is suppressed by some external influence.\n\n### The harmonizing field\n\nAttacks directed at the surrounding Grimm may be made without their ordinary retaliatory response while the field persists. An attack upon the Patho-Algae itself produces an entirely different reaction: the accompanying Grimm become aggressive and interpose themselves in its defence. The change is immediate. I have identified no weakness of the Patho-Algae itself, nor any clear defensive behaviour on its part.\n\nThe practical use of the period of pacification is to reduce the surrounding population before the Patho-Algae departs and those newly developed Grimm resume their usual activities. I must insist that the specimen itself be left undisturbed. I would very much like to know what it represents to the other Grimm.","titan":false},{"id":"grimm-023","number":23,"title":"The Ancient Basilisk","classification":"Advanced Grimm; classification uncertain","text":"My material on the Basilisk is derived from a single documented engagement with an altered specimen. No younger form has been reliably recorded. The possibility that some of the properties noted below arose from that alteration must be kept in mind.\n\nThe body carries dense, overlapping scale-like plates which resist both slashing weapons and ordinary fire Dust. The tail is employed independently with remarkable force and precision, and the animal produces powerful electrical attacks at range. Its relatively small forelimbs are much stronger than their proportions suggest. Earth Dust has been successfully employed to restrict the creature's movement, although it uses those limbs to extricate itself. Injury to the eyes produces temporary blindness and disrupts its response to surrounding targets.\n\n### Electromagnetic field\n\nThe Basilisk is reported capable of generating a field which disables a considerable portion of electronic and Dust-powered equipment, including communications and electronically assisted weapons. The onset of the field substantially changes the conditions of an encounter. A team must be equipped to operate if its usual equipment fails; the preferable outcome is to prevent the discharge altogether.\n\nThe observations on resistance, entrapment and ocular injury are the most useful information we possess, but I would be reluctant to generalise beyond the specimen from which they were obtained. The shortage of documentation is a genuine limitation of our knowledge, not an invitation to assume the usual methods will work.","titan":false},{"id":"grimm-024","number":24,"title":"Iblis","classification":"Unique parasitic Grimm","text":"My personal records attribute the deaths of two hundred and eighty Huntsmen to this individual. Among them were people whom I trained and people whom I had the honour to call friends. I have attempted to describe the creature as dispassionately as I am able.\n\nIblis is a low, densely built Grimm with claws capable of shearing Aura-reinforced armour. A mane of deep red flame surrounds it. The flame moves independently of the creature's physical outline and is used to strike, grasp and restrain. Its sonic emission has also been observed disrupting Aura coherence and interrupting defensive techniques.\n\n### Parasitic rejuvenation\n\nOn attaching itself to an animal or person without active Aura, Iblis repairs injuries and increases in strength. A Huntsman whose Aura has been exhausted is as susceptible as a civilian. I have seen the creature emerge from a lengthy fight in better condition than it entered it. I cannot determine precisely what is taken from the host or how it is employed.\n\nI have no reliable weakness to record. Professor Ozpin appears to have dealt with the creature, possibly by killing it, but I was not informed of his method. There is also evidence of a deliberate emotional effect upon a student named Sterling. I shall not document the circumstances without the student's permission. The fact that the creature appeared capable of producing such a particular effect is of considerable concern to me.\n\nShould a specimen answering this description be encountered, remove unprotected persons from its vicinity and contact me directly. You are not to attempt to hold it alone.\n\n*P. A. Port*","titan":false},{"id":"grimm-025","number":25,"title":"The Troll","classification":"Giant class; Arctic and mountain regions","text":"The Troll is a giant Grimm of northern mountain country. Its broad frame is covered in thick, matted fur varying from grey-white to blue-grey, with substantial ossifications over the body. The reach of its forelimbs is considerable and its apparently slow gait is deceptive; it covers a great distance with each stride. The common form alone warrants the attention of several experienced Huntsmen.\n\nThe creature produces concentrated ice from somewhere in the vicinity of the chest or throat. I have yet to determine the position of the organ responsible. The discharge causes both physical injury and rapid freezing of the material struck. Repeated discharges deposit ice over the surrounding ground, making the approach progressively more difficult. Sustained fire Dust interrupts ice production and provokes a pronounced reaction. The knees and other limb articulations are less well protected than the trunk.\n\n### Alpha Troll\n\nThe armour extends further down the chest and arms. The ice is denser and can be discharged with less preparation. An Alpha makes deliberate use of the accumulated ice to restrict movement before approaching. Correspondingly greater application of fire is necessary to interrupt the process.\n\n### Elder Troll\n\nAn account supplied by a team operating in the northern passes beyond Atlas describes ice production sufficient to alter conditions throughout the immediate surroundings. The principal joints were almost entirely protected by armour. Of the six Huntsmen who encountered the animal, three returned. Their account is the only satisfactory record of an Elder I possess. I would be reluctant to recommend another investigation without adequate equipment for sustained exposure to extreme cold.","titan":false},{"id":"grimm-026","number":26,"title":"The Sand Drake","classification":"Reptilian class; burrowing Grimm","text":"Younger Sand Drakes range in size from a small lizard to a large cat. They are quadrupedal and scaled, with a relatively conventional arrangement of the head and limbs. Their means of travelling through solid material, on the other hand, is most unconventional.\n\nA Sand Drake passes through earth, stone and other solid substances without leaving a permanent tunnel. It must emerge before it can bite. Shortly before emergence, the material around it vibrates and shows visible stress. The interval is quite sufficient for an attentive observer to recognise the disturbance in a young specimen. Fire Dust applied to the occupied surface has proved effective in driving the creature out. Its scales can be penetrated by ordinary Huntsman weapons at this age.\n\n### Alpha Sand Drake\n\nAn Alpha may reach the size of a school bus. Its scales resist ordinary rifle ammunition, while the force of the animal's emergence can itself cause considerable injury. The vibration is more pronounced than in a young Drake, but the interval between detection and emergence is markedly shorter. The scales around the orbits and jaw articulation are less extensive and remain the most satisfactory targets for heavy ordnance.\n\nI have no adequate explanation for the absence of a passage behind the animal. I should be particularly interested in an examination of its scales, were it possible to obtain a specimen which remained intact for the purpose. Until then, I must be content with recording its behaviour. One cannot track a Sand Drake by looking for the hole it ought to have left.","titan":false},{"id":"grimm-027","number":27,"title":"The Satori","classification":"Parasitic class; forest and ruin-dwelling Grimm","text":"The Satori has an ape-like form with elongated forelimbs, ragged black fur, irregular bony growths and patches of exposed red tissue. It moves freely through the canopy and climbs almost sheer surfaces. When motionless its outline may be mistaken for a broken branch. It seldom announces its approach by sound.\n\nIts attacks are peculiar in that they are frequently directed at the Huntsman's weapon rather than the Huntsman. It claws at the blade or barrel, grapples and attempts to disarm. If pressed, it climbs out of reach and returns from another position. Several individuals may repeat this procedure from different heights. The light armour is easily damaged by heavy blunt blows when the animal is caught in the open. Intense heat is also effective.\n\n### The post-mortem residue\n\nUnlike most Grimm, a dead Satori leaves a substantial black-red residue which adheres tenaciously to equipment. Ordinary cleaning does not remove it. In the presence of ambient negativity or residual Grimm energy the substance gradually hardens, becomes active and may eventually reconstitute a Satori. There have been cases of reformation directly upon a Huntsman's contaminated weapon.\n\nI consider the residue a viable stage of the animal rather than an incidental secretion. Complete incineration or purification with appropriate Dust is necessary to prevent its development. All affected surfaces should be examined after an encounter, including equipment which did not deliver the killing blow. Do not return a contaminated weapon to the armoury. A Satori in the forest is unpleasant enough without our furnishing it accommodation at Beacon.","titan":false},{"id":"grimm-028","number":28,"title":"The Furcas","classification":"Umbral class; shadow-transiting Grimm","text":"### Minor Furcas\n\nThe Minor is of approximately vehicular proportions. Obtaining a satisfactory description of the entire animal is difficult, since it is generally observed entering or emerging from shadow. The Furcas appears able to travel between sufficiently large areas of darkness without traversing the intervening space in the ordinary fashion. I have seen no evidence that one can follow it into that medium.\n\nIt is most frequently encountered in enclosed or poorly illuminated places, where it approaches, strikes and disappears with little warning. Continuous, strong illumination substantially restricts its movement. A minor specimen deprived of suitable shadows is reduced to a fairly conventional, if very large, terrestrial Grimm. The eyes remain a vulnerable point.\n\n### Major Furcas\n\nThe Major approaches the size of a building. The displacement produced by its emergence from shadow is formidable even without a deliberate attack. An older animal is able to employ the shadow cast by its own body, effectively providing itself with a means of movement in terrain which would be unfavourable to a Minor. It must adopt a suitable position to do so, and intense light directed at the body can diminish the shadow available to it.\n\nThe useful distinction between the two forms is therefore the source of the shadow. Simply lighting a clearing is frequently sufficient against the younger specimen; the Major requires light directed at the animal itself. I have no reliable measurement of the distance a Furcas can travel between shadows and would discourage anyone from assuming the next suitable shadow is too far away.","titan":false},{"id":"grimm-029","number":29,"title":"The Rookin","classification":"Shark class; aquatic Grimm","text":"The forward portion of the Rookin's skull is heavily ossified and shaped for ramming. Its jaws exert considerable pressure, even against Aura-reinforced material. The abdomen and the region around the gills are less heavily plated. A Rookin commits itself firmly to a high-speed approach and requires some distance to turn if it misses. This feature is much easier to exploit from a vessel or the air than while swimming.\n\n### Typhoon suction\n\nThe animal can establish a sustained rotating current centred upon itself. Objects, swimmers and vessels within its influence are drawn inwards. Disturbance of the air above the water may affect aircraft flying at low altitude. The precise dimensions of the current vary with the size of the animal; there is no satisfactory means of escaping a fully established current by ordinary swimming.\n\n### Alpha Rookin\n\nI have seen an Alpha and can attest that the comparison with a naval cruiser is quite accurate. At this scale its head is capable of destroying ships and the current can draw entire vessels towards the jaws. Its eyes and ventral surfaces remain comparatively vulnerable, but these features are of practical use chiefly to a naval force with appropriate weapons.\n\nThere is considerable variation among the documented smaller Rookins. I would encourage maritime patrols to record the size of an observed individual and the extent of the surface disturbance independently, rather than assuming either is an adequate measure of the other.","titan":false},{"id":"grimm-030","number":30,"title":"The Wendigo","classification":"Domain class; forest-dwelling Grimm","text":"The Wendigo is a tall, emaciated, roughly humanoid Grimm with an elongated, beaked skull. It is usually solitary. Of greater interest than its appearance is the curious impression of an occupied forest being deserted. A Wendigo can conceal itself entirely from sight and reproduce sounds, including recognisable voices, with sufficient accuracy to draw a Huntsman away from his companions.\n\n### The domain\n\nWithin a bounded area the creature suppresses natural light and manipulates the audible surroundings. I use *domain* for the area so affected. The false sounds may provide incorrect bearings or the impression that a companion is in distress. Fire remains a comparatively reliable source of illumination within the darkness, even though it does not abolish the effect. A sufficiently disruptive injury to a common Wendigo causes the domain to collapse, suggesting that its maintenance requires some continuous activity on the part of the animal.\n\nIn ordinary encounters I regard physical contact between members of a team, or another previously agreed means of maintaining their positions, as preferable to relying entirely upon voices. A sound coming from an impossible direction is itself useful evidence of the Wendigo's presence.\n\n### Elder Wendigo\n\nThe Elder's domain may cover a substantial tract of woodland. Its auditory illusions are sufficiently elaborate to create an entire false acoustic environment, and invisibility persists while the domain is active. There are also reports of the darkness remaining for hours after the animal has left the locality. If accurate, the latter observation suggests an alteration of the environment which is not wholly dependent upon the creature's continued presence.","titan":false},{"id":"grimm-031","number":31,"title":"The Sobek","classification":"Crocodilian class; coastal Menagerie","text":"The Sobek is a low, heavily plated crocodilian Grimm with red-orange eyes set high on the skull. The dorsal ridges and tail are formidable, whereas the abdomen is less heavily armoured. When at rest the creature assumes the apparent colour and texture of the underlying material. Its eyes, occasionally reduced to narrow slits, are often the only visible indication of its presence. A common Sobek forfeits much of this concealment upon commencing a rapid movement.\n\n### The Aura-lock jaw\n\nThe most important feature of the jaws is not simply their mechanical locking arrangement. Pressure increases in response to Aura applied by a trapped individual. The natural inclination of a Huntsman to reinforce a threatened portion of the body therefore aggravates the problem. A reduction in local Aura output, combined with external disruption of the animal's grip, is the appropriate response. Injury to the eyes has proved particularly effective in causing release; Dust directed externally at the jaw articulation is another option.\n\nI have found the coastal incident accounts particularly informative on this point. It is essential that a team understands the nature of the lock before an encounter rather than discovering it while a colleague is in the jaws.\n\n### Alpha Sobek\n\nAn Alpha can maintain its camouflage while moving slowly. The bony ridges and tail are enlarged, and the animal carries its belly closer to the ground. The jaws respond to lower levels of Aura output than those of the common form. The larger skull makes external intervention more difficult.\n\n### Elder Sobek\n\nA Menagerie team's account describes a specimen which apparently detected active Aura before making contact with its quarry. It also maintained concealment in shallow coastal water. Orbital armour was thick enough to make the ordinarily effective eye injury difficult to deliver. I regard the ability to detect Aura at a distance as provisional, pending further documentation.\n\n*Note on provenance.* I have not yet visited Menagerie. Local Huntsmen recommend throwing a stone into suspiciously still water or damp mud before passing it. I have every intention of adopting that practice when I visit. I am a great admirer of sensible local customs.","titan":false},{"id":"grimm-032","number":32,"title":"The Shai-Hulud","classification":"Annelid class; sandy deserts of Anima","text":"The variation in size within this line is extraordinary. The youngest documented specimens are scarcely larger than a finger, while the largest Ancients dwarf seagoing vessels. The body is segmented and apparently eyeless. It travels through sand with remarkably little resistance, the surface closing behind it. I distinguish this motion from the excavation performed by ordinary burrowing animals; the Shai-Hulud appears to swim through its medium.\n\n### Juvenile colonies\n\nYoung individuals occur in numbers and produce small, directional ripples in the sand. Their jaws are large in proportion to the body, but the animals themselves are fragile. They move very poorly when removed from the sand. A rocky outcrop is a most desirable position from which to observe their behaviour.\n\n### Adult Shai-Hulud\n\nThe emergence of an adult displaces a considerable volume of sand. Its increasing speed makes the surface ripples a rather less useful warning than in juveniles. Experienced desert Huntsmen recognise the low-frequency vibration of its movement through the soles of their boots, often before it is audible. The body and jaws are now of sufficient size to pose a threat quite apart from the disturbed terrain.\n\n### Ancient Shai-Hulud\n\nThe largest forms are recorded from the deep desert interior. A single emergence may raise dunes and destroy a settlement merely through displacement of the ground beneath it. The inability to travel through solid rock persists, although suitable rock is uncommon in the territory occupied by an Ancient.\n\nI have not crossed the deep desert of Anima myself. Several people of excellent judgement have advised against it. These observations are derived from accounts and illustrations furnished by those who returned, and I have found the agreement between their accounts sufficient to justify their inclusion here. See also my entry on the Blind Worm for a rather important relationship between the two lines.","titan":false},{"id":"grimm-033","number":33,"title":"The Nemea","classification":"Leonine class; endangered Grimm","text":"The Nemea resembles a heavily built lion, with a dense mane, powerful jaws and claws, and bony armour extending from the head and shoulders. The principal defence lies in the hide rather than the armour. Injury brings about a highly specific adaptation which prevents subsequent injury by the same means.\n\n### The adaptive hide\n\nA cut made along a particular line may fail to penetrate when repeated. A successful application of fire Dust renders subsequent fire attacks ineffective, even when the source or method of delivery is altered. The same principle has been observed with other Dust types and physical attacks. The hide appears to distinguish the nature of an attack, although I cannot say precisely how finely it differentiates variations in the angle or point of impact.\n\nThe first successful attack of a particular kind is therefore valuable. Huntsmen who specialised in hunting this line developed remarkably diverse methods and carried a correspondingly varied collection of weapons. Repetition of one's most effective technique is a poor practice against a Nemea.\n\n### Alpha Nemea\n\nThe Alpha develops denser armour, a heavier mane and a more actively employed tail. More importantly, the rate of adaptation increases. It may be capable of modifying the hide during an ongoing exchange rather than between separate attacks. Whether it can do so during a single sustained application remains unconfirmed.\n\n### Population note\n\nThe line is now uncommon as a result of systematic hunting over several generations. Much of the surviving literature on its capabilities was written by those hunters. I regard their work as some of the finest technical Grimm literature available to a student. Whatever one thinks of the result of their campaign, the surviving Nemea deserves to be recognised for a rather exceptional biological defence.","titan":false},{"id":"grimm-034","number":34,"title":"The Krygore","classification":"Rhinoceros class; charging Grimm","text":"The ordinary Krygore is approximately bull-sized, with a heavy chest and shoulders, a prominent horn and irregular dorsal plates. Measurements taken during field observation put its maximum charging speed at approximately 190 kilometres per hour. It attains that speed from a standing position with exceedingly little preparation. The resulting impact, referred to in field reports as a *bomb rush*, penetrates most ordinary structural materials.\n\nThe onset is preceded by a lowering of the head and a transfer of weight to the hindquarters. Once at speed the Krygore cannot materially change its course. Its attention is also directed downwards by the position of the horn. The abdomen and inner limb articulations remain less protected than the shoulders and back. A missed charge affords an opportunity to reach these regions while the creature decelerates. Several Krygore approaching from different directions require rather more attention to elevation than a single individual.\n\n### Alpha Krygore\n\nThe Alpha has a heavier horn and armour extending further around the flanks. Its maximum speed appears unchanged, although the greater mass produces substantially more destructive impacts. The deceleration distance is greater and the animal may travel a considerable way beyond the point at which a younger specimen would have come to rest.\n\nI would be interested in an accurate measurement of the acceleration rather than merely the maximum speed. The people who obtained the present figures have done quite enough in the interests of the subject, however, and I am not inclined to ask them to stand any closer.","titan":false},{"id":"grimm-035","number":35,"title":"The Cerberus","classification":"Canine class; multi-headed developmental line","text":"The early Cerberus is of especial interest to anyone studying associations between otherwise distinct Grimm species. Ordinary Grimm tolerate the presence of other lines, yet they do not invariably act for one another's benefit. The association between the Cerberus and the Beowolf goes considerably beyond simple tolerance.\n\n### Single-headed Cerberus\n\nA young Cerberus closely resembles a Beowolf, and habitually enters Beowolf packs. The red markings of the Cerberus are somewhat more symmetrical than those of the Beowolf. Its Aura signature is also distinguishable with suitable instruments. Neither characteristic is especially easy to examine during an ordinary pack encounter.\n\nIt consistently occupies a position within the body of the pack rather than at its front or rear. The other members make minor adjustments around it. The significance of these movements becomes apparent when the Cerberus discharges lightning, usually after the quarry has become occupied with the surrounding Beowolves. The pack closes around the Cerberus to protect it once it has revealed itself. This is not the scattered movement of unrelated animals responding to the same stimulus.\n\nThe electrical discharge is preceded by a visible charge in the jaws. Once identified, a single-headed Cerberus is much less troublesome, though the continued presence of the pack complicates observation of that sign.\n\n### Two-headed Cerberus\n\nThe second head produces fire. Both heads can discharge independently and in concert, and they appear markedly less inclined to interfere with each other than those of a young King Taijitu. The animal no longer attempts to conceal itself among Beowolves. The two heads can be injured together where they join, while the heating of the fire-producing head and the electrical activity around the other jaw provide warning of their respective discharges.\n\n### Elder Cerberus\n\nThe third head introduces ice projection. The body grows correspondingly stronger, and the fire produced internally may also be employed to propel the animal in sudden bursts of speed. I know of no dependable external preparation preceding this movement. Each head retains the characteristic signs of its discharge, but the three structures are capable of attending to different targets at the same time. A team requires a varied elemental complement and a particularly careful division of attention to study or engage the Elder.\n\n### Notes on interspecies cooperation\n\nThere is no apparent nutritional benefit to the young Cerberus's presence among Beowolves. It obtains concealment and protection; the pack, in turn, acquires an electrical weapon it does not ordinarily possess. I can think of few clearer instances of mutual advantage among Grimm. I have compared the arrangement with the Balrog's guardianship of the Glaivetail and with the behaviour surrounding the Patho-Algae. These associations deserve greater attention than they have hitherto received.\n\nI recall a particular Beowolf stepping into the path of a blow intended for the Cerberus. It had not been struck or driven there. It moved of its own accord. I have thought about that animal rather often since.","titan":false},{"id":"grimm-036","number":36,"title":"The Precursor","classification":"Caste classification; command and observation","text":"The Precursor is tall, with elaborate cranial structures and overlapping white armour over the upper body. Its appearance is rather architectural, an impression which may be intensified by its extraordinary means of concealment. The animal alters its apparent outline, depth and surface texture to match the material behind it. This adjustment continues during movement.\n\nI have no satisfactory record of fewer than six Precursors operating together. They occupy positions with overlapping fields of observation around the principal body of the caste and appear to direct its movements without becoming involved in the ordinary physical engagement. Their concealment has no comparable effect upon sound, heat or the movement of air. Dust-based detection, including thermal and wind-based methods, remains of considerable use. An exposed Precursor is less robust than the caste's specialised combat forms.\n\nThe presence of the other castes is consequently reason to examine the surrounding ground and structures for concealed individuals. The Precursors' field of observation is generally considerably larger than the area in which their subordinates are visible. I do not know by what means instructions are exchanged between them. The consistency with which separate individuals respond suggests that such a means exists.","titan":false},{"id":"grimm-037","number":37,"title":"The Augury","classification":"Caste classification; infantry and Abductor protection","text":"The Augury is a bipedal form with a heavy torso, backward-swept horns and a single central eye. Pale plates surround a luminous amber-orange core in its chest. It is well suited to close physical engagement, although neither its armour nor its individual strength is exceptional among Grimm of comparable size.\n\nIts behaviour in the presence of an Abductor is considerably more unusual. Augury interpose themselves in the path of attacks directed at that individual. I have witnessed interceptions which occurred too quickly to be explained by any ordinary movement across the intervening distance. I have no adequate account of the phenomenon and do not wish to attach a speculative mechanism to it. The result is clear enough.\n\nThe observed ratio is at least ten Augury to each Abductor. Their protection is not readily exhausted by isolated attacks upon the Abductor. Simultaneous pressure from several directions places demands upon the Augury which they cannot always satisfy. The exposed eye and the gaps around the thoracic core are useful targets.\n\nThe Augury seems to assign a greater importance to the survival of the Abductor than to its own survival. I would be very interested to establish whether this behaviour persists in the absence of the Precursor caste's command structure.","titan":false},{"id":"grimm-038","number":38,"title":"The Cuirassier","classification":"Caste classification; heavy infantry","text":"The Cuirassier is taller and almost completely plated in bone-white armour. The limbs possess sharply edged projections and the eyes are recessed behind the facial plates. Unlike the Augury, it appears primarily adapted to direct engagement rather than interposing itself in the defence of another individual.\n\nThe maw produces a narrow, accurately directed beam of fire. The animal may also maintain a continuous layer of flame over its exterior, making the approach of an unprotected Huntsman particularly uncomfortable. Tests in the field indicate immunity to both fire and ice Dust. Lightning, wind, earth and kinetic force do not exhibit the same general ineffectiveness. The orientation of the head preceding a beam is visible, and the flame coating makes the animal conspicuous even in poor light.\n\nThis particular combination of elemental resistance is worth noting in any preparation for an encounter with the caste. I have known excellent Huntsmen whose entire collection of Dust consisted of fire and ice. Their ingenuity would be much better employed in correcting that deficiency before being introduced to a Cuirassier.","titan":false},{"id":"grimm-039","number":39,"title":"The Abductor","classification":"Caste classification; reproductive and command core (Queen)","text":"The Abductor has a tall skeletal upper body, a distinct cranial crest and long clawed arms. The lower body tapers into a trailing mass rather than forming conventional legs. The animal appears to drift. It is lightly armoured in relation to its attendants, relying upon them to prevent direct injury.\n\nAn Abductor seizes humans or Faunus and extracts Aura together with what appears to be the victim's vitality. The resulting incapacitation is rapid. Of particular significance is its ability to produce additional members of the caste from the material or energy thus acquired. Augury, Cuirassiers and Precursors have all been observed arising through this process. I am not aware of a comparable, satisfactorily documented means of caste production elsewhere among the Grimm.\n\nOnce separated from its attendants, the animal is vulnerable, particularly along its trailing lower portion. The claws require it to approach before it can employ them. The extraction of resources from further victims must be prevented if the depleted caste is not to be replenished.\n\n### The caste as an organisation\n\nThe concealed Precursors provide direction; the Augury act as a protective infantry; the Cuirassiers furnish the principal heavy combat capability; and the Abductor maintains the population. I advise locating the Precursors first, then reducing the Augury and dealing with the Cuirassiers before approaching the Abductor. Attempts to reach the latter prematurely have generally achieved little other than injury to the intervening Augury.\n\nIt is quite possible that these four forms are less satisfactorily described as distinct species than as specialised components of a single organisation. Until the nature of the association is better understood, I shall continue to record the members separately and refer to them collectively as the Precursor caste.","titan":false},{"id":"grimm-040","number":40,"title":"The Silvertooth","classification":"Feline class; outer wilderness of Vale","text":"The common Silvertooth is a slender, low-built feline Grimm with elongated sabre fangs. It is chiefly encountered in the wooded highlands and rocky passes beyond Vale's settled territory. It remains concealed for prolonged periods, then closes rapidly upon quarry and employs the fangs at close range. The higher ground in its habitat provides excellent observation positions.\n\n### Silvertooth Ravager\n\nThe Ravager develops a nearly complete facial mask, overlapping plates across the shoulders and back, enlarged fangs and prominent dorsal spines. Individual spines can be discharged as projectiles. Remarkably, a discharged spine will alter its trajectory after leaving the body to pursue a moving target. I have observed repeated adjustments and am satisfied that they cannot be explained by random deviations in flight. The means of guidance remains unknown.\n\nThe spines regenerate, but not immediately. A Ravager which has discharged several in quick succession must wait for replacements. Their ability to turn is also limited; dense intervening terrain can obstruct their pursuit. The animal frequently changes its position after a volley. There is also a thermal capability associated with the glowing throat, employed through the open jaws at close range. The abdomen remains comparatively poorly plated.\n\nIn my third year of field service I encountered a Ravager after having become quite familiar with ordinary Silvertooth. I avoided the first projectile with what I considered excellent form. It proceeded to turn after me. There was a rather long interval after the encounter during which I sat beside a tree reconsidering several principles of my training. The subsequent investigations were considerably better planned.","titan":false},{"id":"grimm-041","number":41,"title":"The Glaivetail","classification":"Large armoured quadruped; Balrog-associated Grimm","text":"The Glaivetail possesses an exceptionally broad posterior body, supporting a long, plated tail terminating in a curved, blade-like structure. Much of its anatomy appears adapted to the employment of that tail. The entire body turns to generate a sweep, and the impact has been documented displacing even a Goliath. The skull carries a pale mask and the jaw glows with an internal source of fire. The abdomen remains the least protected region; it is most accessible while the animal recovers from a sweep.\n\n### Development and guardianship\n\nThe fire-producing organ of a Glaivetail is acquired from a Balrog rather than developed independently. A Balrog possesses three such organs and transfers one to a young Glaivetail, thereafter protecting it until the younger animal is capable of independent existence. When the Glaivetail dies, its guardian retrieves and consumes the organ. The cycle may then begin again with another juvenile.\n\nInfant Glaivetails are not encountered in isolation. An individual smaller than a small bus has only recently separated from its guardian, which is likely to remain in the vicinity. I cannot overstate the importance of this fact. The size of the Glaivetail is not, in such circumstances, an adequate measure of the danger present in the locality.\n\nThe relationship is one of the most sustained examples of interspecies association recorded among the Grimm. It includes a transfer of functioning anatomy, a period of guardianship extending over years, and the eventual recovery of the transferred organ. I would be quite unable to explain it by reference to the ordinary behaviour of either line in isolation.","titan":false},{"id":"grimm-042","number":42,"title":"The Balrog","classification":"Rare winged Grimm; Glaivetail guardian","text":"A survey assembled from the records of several academies over decades established a population of nineteen Balrogs throughout Remnant. The number has remained remarkably stable. Each is a large winged individual with extensive facial armour and markings unlike those recorded on other Grimm. Flight is possible, although the animal frequently engages on the ground.\n\nThe Balrog produces green flame. I have no satisfactory chemical explanation for the colour or the differences observed between its behaviour and that of conventional fire. It forms the flame emerging from its maw into a sword and employs the resulting blade with considerable skill. It is the only instance in this section of the catalogue in which I have observed fire deliberately maintained in the form of a wielded weapon.\n\n### Intelligence and association\n\nIts guardianship of the Glaivetail, described in the preceding entry, suggests a capacity for sustained decision-making. The transfer and eventual recovery of a fire organ cannot readily be explained as a momentary response to a stimulus. The Balrog maintains the relationship over years. It is also capable of deliberate, highly aggressive physical engagement, and its attention to a young Glaivetail appears to take precedence over other activities.\n\nThe wing articulations are comparatively exposed. The origin of the fire in a discrete organ suggests a possible means of interrupting its production, though the unusual properties of the flame make comparisons with other species uncertain. The divided attention of a guardian is apparent, but approaching a juvenile in order to exploit that observation is emphatically not an experiment I recommend.\n\nOnly nineteen. It is a curious feeling to write so small a number against a Grimm line. I am interested in understanding these animals properly, and I do not believe that every opportunity to destroy one constitutes an opportunity to do so wisely.","titan":false},{"id":"grimm-043","number":43,"title":"The Yaguara","classification":"Feline class; southern jungles","text":"The Yaguara is a low, heavily built feline with pale facial patches and a remarkably broad jaw. The teeth project outward along the margins of the mouth rather than remaining wholly enclosed. The crushing force of the jaw is sufficient to compromise armoured equipment. The claws do not retract, an unusual feature for a creature of this construction; consequently, their contact with hard surfaces may be audible.\n\nIn partial or complete darkness the Yaguara becomes effectively invisible, beyond the benefit conferred by its natural patterning. Its orange eyes remain a useful indication when open, although the animal habitually narrows them while stalking. Its means of following quarry in darkness appears to include Aura and other nonvisual cues such as warmth, breath and disturbance of the air. Strong direct illumination suppresses the concealment. The bite requires visible commitment of the head, providing a brief opportunity to evade it.\n\n### Alpha Yaguara\n\nThe Alpha's facial armour is more extensive and its jaw considerably more powerful. Concealment persists under conditions of illumination which interfere with a common specimen. An older Yaguara may observe a party for several days, repeatedly abandoning an approach until a more favourable arrangement presents itself. One field account describes the decisive attack taking place on the third morning.\n\nDuring my first expedition to the southern jungle I heard claws moving along the edge of camp on the third night. At the time I was unable to attribute the noise to anything in particular. Nothing attacked us. I have since come to regard the absence of an attack on that occasion as a decision made by the animal rather than evidence of its absence. I now carry a rather generous quantity of illumination Dust in that region.","titan":false},{"id":"grimm-044","number":44,"title":"The Lepus","classification":"Lagomorph class; Mistral highlands and forests","text":"The Lepus ranges from palm-sized juveniles to individuals approaching waist height. The black coat is interrupted by pale bony patches; a skull-like mask and antler formations distinguish the head. I have known students to consider the younger forms rather endearing. The inclination to approach them has caused sufficient trouble that we now include the Lepus in the compulsory pre-mission briefing for the region.\n\n### Multiplication on blood contact\n\nContact with blood, whether that of the Lepus or another animal, produces an outwardly identical copy. The copies also bleed and produce further copies. I have established no dependable anatomical distinction between the original and its duplicates. Destruction of the original causes the copies to disappear; destruction of a copy alone has no comparable effect.\n\nThe original tends to maintain a greater distance from danger early in an encounter, although it becomes increasingly difficult to distinguish this behaviour as the group grows. Fire and lightning Dust can destroy the animals without appreciable blood release. These methods are considerably preferable to repeated cuts.\n\n*Fourteen years ago, Mistral.* I struck a Lepus. There were two. I struck both. There were four. By then the blood on my weapon was contributing to the phenomenon independently of my efforts. I am not particularly proud of the length of time I took to recognise the pattern. It was, nevertheless, a very effective demonstration of it.\n\n### Alpha Lepus\n\nThe antlers are larger and multiplication occurs more rapidly. I have seen reports of the Alpha deliberately injuring itself to produce copies when under pressure. The reaction appears to have become an active means of defence rather than merely an incidental consequence of injury.","titan":false},{"id":"grimm-045","number":45,"title":"The Nautilus","classification":"Cetacean class; coastal waters of Atlas and Mantle","text":"The Nautilus is a swift aquatic Grimm bearing a forward-projecting spiral tusk. Its sharp fins provide additional striking surfaces during a pass. A second mouth is situated on the ventral surface, an arrangement which permits the animal to seize quarry after it has passed or when there is insufficient room for another charge.\n\nAt speed the spiral tusk bores through hull material and diving equipment. It regenerates rapidly after damage, making its removal a poor long-term means of defence. The animal is unable to appreciably alter its course during a full-speed approach. The ensuing turn occupies a considerable distance, especially in open water. The eyes and the area surrounding the ventral jaw are less heavily armoured. Shallow water reduces the freedom of its movement.\n\n### Alpha Nautilus\n\nThe Alpha's tusk is longer and denser, and regenerates more rapidly. At this age the creature is capable of seriously damaging a patrol vessel. Its greater speed also makes the initial approach more difficult to avoid.\n\n### Elder Nautilus\n\nI possess two reports of Elders from the deep waters off Atlas. In both, the tusk was capable of destroying substantial portions of a ship's hull. The ventral mouth had become large enough to constitute a major weapon independently of the tusk. Atlas maintains separate naval provisions for such encounters. I recommend consulting those provisions rather than assuming equipment intended for the younger form will be adequate.","titan":false},{"id":"grimm-046","number":46,"title":"The Nope","classification":"Arachnid class; severely depleted population","text":"I named it. Those who object to the nomenclature are welcome to examine a living specimen and return with something they consider more appropriate.\n\nThe Nope has the general construction of a spider, with a skull-shaped anterior portion and a broad abdomen suspended above the ground on extraordinarily long legs. The anterior skull lacks conventional eyes, although the animal tracks quarry with great precision. Its external teeth resemble those of the Yaguara to a degree which may be worth investigating. The joints of the legs are exposed, as is much of the posterior abdomen. The animal is constrained by low ceilings and dense terrain despite the considerable reach of its independently striking limbs.\n\n### The Aura parasite\n\nContact with the animal or its secretions introduces a substance which parasitises Aura. Unlike ordinary venom, its effects are initially apparent in the behaviour of the Aura rather than in the body itself. Defensive reinforcement and healing become unreliable and, in advanced cases, the Aura's activity is redirected against its owner. Symptoms may develop over hours after slight exposure or within minutes following substantial contact.\n\nEarly intervention is possible through controlled fire Dust treatment and specialised medical procedures. Such treatment should be performed by qualified personnel. I have distributed a fuller clinical account to the academies. Any irregularity of Aura following suspected contact is to be reported immediately. All material contacted by the animal should be regarded as contaminated until examined. During an encounter I have found progressive injury to the limb articulations particularly useful in reducing the area within reach of the creature.\n\n### Population record\n\nI began the systematic culling of this species approximately twenty years ago, after losing two friends to the parasite. At the time we did not recognise the initial symptoms. That deficiency in our knowledge cost them their lives. To my best knowledge fewer than twelve individuals remain in Remnant, and I continue to investigate reports of their whereabouts.\n\nSome of my colleagues have questioned the extent of the culling. Their argument concerning the scientific value of a living population is not without merit. I am aware that my judgement in this particular case is coloured by experience, and I have no intention of pretending otherwise.\n\nPlease forward all confirmed sightings to me.","titan":false},{"id":"grimm-047","number":47,"title":"The Ahooa","classification":"Bat class; large maritime Grimm","text":"The Ahooa is an aerial Grimm approaching half the size of a warship. The body is relatively compact beneath the extensive wings, the claws can penetrate stone, and the broad tail terminates in a scythe-like striking surface. Its anatomy is much better suited to sustained flight than movement upon land. It is a considerable threat to vessels at night.\n\nThe characteristic sonic emission produces a temporary disturbance of balance, orientation and coordinated movement. It also interferes with detection systems aboard ships. The first indication of an approaching Ahooa may therefore coincide with the loss of the very equipment intended to warn the crew. Dust-reinforced hearing protection appreciably reduces the effect, although it does not eliminate it. The wing membranes are accessible targets if the crew remains capable of coordinated action.\n\n### Alpha Ahooa\n\nThe area affected by the voice is greater and the incapacitating effect lasts longer. Its tail sweep may cover much of the exposed deck of a vessel. Atlas has developed separate naval procedures for these larger specimens. I would advise maritime teams to establish their communications and hearing protection before entering the animal's range rather than in response to the first vocalisation.\n\nThere is some uncertainty in the reports regarding the greatest distance at which the detection equipment is affected. I suspect this varies with both the individual animal and the construction of the equipment. Measurements would be welcome, provided they are obtained without subjecting an unprepared crew to the animal's full voice.","titan":false},{"id":"grimm-048","number":48,"title":"The Cervos","classification":"Cervid class; woodland Grimm","text":"The Cervos is recognisable by the angular skull plates, dorsal armour and large branching antlers. It remains motionless for prolonged periods in dense woodland, yet is able to sustain a dash of approximately eighty kilometres per hour. The combination of speed, mass and antlers makes its charge particularly destructive. The movement of the tail shortly before the dash is a useful field indication.\n\n### Auditory sensitivity\n\nThe animal detects sound over distances and frequencies considerably exceeding those of a natural deer. A loud unfamiliar noise commonly brings an immediate charge towards its source rather than a cautious investigation. This accounts for a remarkable proportion of the incidents involving forestry workers in its territory.\n\nMultiple simultaneous sound sources at different bearings overload the Cervos's apparent sensory system. It halts and shakes its head instead of charging. The response is consistent enough to be considered a useful feature of its biology, although provoking it with an isolated loud sound is more likely to produce a charge than disorientation.\n\n### Alpha Cervos\n\nThe antlers become substantially broader and the force of impact greater. Older Cervos appear familiar with the width of the passages through their usual woodland and do not often catch their antlers in places where an inexperienced observer might expect them to do so.\n\nI wish to place on record my recommendation that forestry operations in confirmed Cervos territory employ a properly briefed Huntsman escort. The machinery is an especially reliable means of announcing one's position to the creature. There is no tree in Remnant which must be felled at the cost of the lumberjack.","titan":false},{"id":"grimm-049","number":49,"title":"The Blind Worm","classification":"Annelid class; sandy desert Grimm","text":"The Blind Worm is a large, dark-bodied, apparently eyeless animal with long sensory filaments around its jaws. These filaments detect the movement and mass of objects through sand. Visual concealment provides little advantage in the medium it inhabits. It is a regular predator of juvenile and adolescent Shai-Hulud, with which the older Blind Worms may eventually compete directly.\n\n### The grinding maw\n\nThe mouth and internal processing structures reduce ingested material to fine particulate matter, including bone, equipment and the bodies of other Grimm. Part of the consumed material contributes to growth, while the expelled particulate matter increases the amount of sand in the surrounding territory. The animal employs the resistance of the medium and the material discharged behind it to propel itself. Its feeding and movement thus contribute to the conditions which favour its continued occupation of the area.\n\nA single eye has been documented within the mouth. The position is most peculiar and its exact function is uncertain given the animal's dependence upon the surrounding filaments. Injury to the eye is effective, although reaching it is exceedingly dangerous. Solid rock remains a considerably more reliable refuge.\n\n### Elder Blind Worm\n\nOlder forms attain dimensions sufficient to hunt intermediate-sized Shai-Hulud. An Elder is also capable of producing smaller common Grimm within its body and discharging them into the surrounding sand. These creatures present a separate threat while the parent remains concealed. I have insufficient evidence to determine the limits of the types of Grimm that can be produced.\n\nThe relationship with the Shai-Hulud is worth remembering in any assessment of desert populations. The loss of the Blind Worm may have consequences for the abundance of the much larger Shai-Hulud which are not immediately apparent to a patrol.","titan":false},{"id":"grimm-050","number":50,"title":"The Titanokano","classification":"Crustacean class; southern Vacuo, coastal and wooded terrain","text":"The Titanokano resembles a large, heavily armoured crab. Its dorsal carapace is almost continuous, leaving the abdomen as the only reliable exposed region. The forelimbs bear blade-edged claws. The long antennae are sensitive to movement beneath the water and in the immediate surroundings.\n\nThe animal climbs trees and elevated coastal formations, waits for quarry beneath it, and drops. During the descent it increases its effective weight enormously; afterwards it lightens itself to climb again. I use the term weight deliberately, since I have no evidence of an equivalent change in the quantity of material constituting the body. The mechanism is unknown. A slight retraction of the antennae and an alteration in the arrangement of the legs precede the drop. These are readily missed by an observer who is not looking up.\n\n### Alpha Titanokano\n\nThe larger form carries a much thicker carapace and produces impacts capable of damaging fortified positions. The reduction of weight during climbing permits a surprisingly rapid return to the elevated position. Access to the abdomen is also made more difficult by the lower posture of the animal.\n\nThe climbing phase is of particular interest, since it appears to offer a change in the animal's resistance to displacement when its weight is reduced. Local inhabitants have quite sensibly developed the habit of avoiding prolonged stops beneath dense canopy in occupied territory. I commend the habit to all visiting Huntsmen.","titan":false},{"id":"grimm-051","number":51,"title":"The Kymera","classification":"Composite apex Grimm; rare, irregular manifestation","text":"The Kymera is not known to maintain a stable population or a predictable territorial distribution. The circumstances of its appearance remain obscure. I have included it among the composite forms owing to its anatomy: a mobile leonine body, functional wings, and three heads of very distinct construction. The foremost is Nemea-like, the second Cervos-like, and the third serpentine. The body moves with remarkable agility despite the complexity of its upper anatomy.\n\nThe leonine head produces short, directed concussive sonic booms. The Cervos head produces fire and bears horns employed in physical strikes. The serpent delivers venom which is itself flammable. The animal has been observed depositing venom and subsequently igniting it with the fire-producing head. This combination substantially increases the danger of the latter discharge. The sonic blast may be employed during these activities, and the wings provide short aerial repositioning rather than sustained aerial hunting.\n\nThe serpent's neck is less heavily plated than the other structures. Its incapacitation deprives the Kymera of an important component of the combined venom and fire attack. Thermal activity precedes fire production; the opening of the leonine jaws precedes a sonic emission. The wing joints remain vulnerable during flight.\n\n### Development\n\nThe available accounts suggest that the capabilities increase in concert as the animal develops. The combined effect of several increasing capabilities is consequently much greater than a simple increase in size. I do not possess a satisfactory continuous record of the development of an individual, and the rarity of the line has made further study difficult.\n\nI regard early intervention upon identification as a standing requirement. A young Kymera is already an exceptional threat. Permitting an identified animal to develop while merely observing it is not an acceptable means of filling the gaps in this entry. We are not so short of other Grimm to study that we must cultivate this one.","titan":false},{"id":"grimm-052","number":52,"title":"The Breacher","classification":"Manta class; rare atmospheric Grimm above Vale","text":"The juvenile Breacher inhabits coastal waters and resembles a small manta ray. During its development it accumulates atmospheric energy, eventually becoming large enough to reside above the cloud layer. The dorsal surface is black and extensively ossified; the ventral surface remains unplated throughout the recorded stages of development.\n\nThe adult is largely passive. It absorbs energy until its capacity is reached, then discharges it downwards in the form of wind and lightning. These events are often recorded by settlements below as unusual storms. A visible inhalation precedes the discharge, although the altitude of the creature generally makes this observation of little practical use to those on the ground.\n\n### Alpha Breacher\n\nThe Alpha accumulates more energy and releases it in a more concentrated discharge. It is also somewhat more responsive to aircraft which remain in its vicinity and may direct the release towards a persistent disturbance. Its dorsal armour is considerably thicker.\n\n### Elder Breacher\n\nA discharge from an Elder may initiate a storm system which persists after the animal has released its stored energy. The storm subsequently draws upon atmospheric conditions of its own accord. At this stage the movement of the animal and the movement of the resulting weather must be recorded separately. I recommend that its presence be brought to the attention of the regional weather and civil authorities.\n\nI once observed an adult from the deck of a vessel off Vale. The cloud layer appeared to move with it for several minutes. It showed no interest whatsoever in the vessel. I was delighted by this and saw no reason to introduce myself. The juvenile can be dealt with at sea, but I have found little justification for disturbing a passive adult merely because its underside is unprotected.","titan":false},{"id":"grimm-053","number":53,"title":"The Scylla","classification":"Hydra class; regenerative, multi-headed Grimm","text":"The Scylla is a large quadruped bearing numerous serpentine necks, each terminating in an independently mobile head. The tail ends in a substantial club-like rattle. The heads produce a yellow-green poisonous gas which is flammable and possesses a detectable odour before it becomes visible in substantial concentration. The atmosphere surrounding an agitated specimen is consequently of as much concern as the creature's anatomy.\n\n### Regeneration of the heads\n\nSeparation of a head is followed within seconds by the growth of two functional heads from the remaining stump. Application of fire to the wound before regrowth begins prevents this development. The trunk below the cluster of necks does not exhibit comparable regeneration and offers a more stable target. The clubbed tail moves through a relatively predictable arc and requires a brief interval between sweeps.\n\n### Alpha Scylla\n\nAlpha specimens possess a greater initial number of heads and regenerate them more rapidly. The gas produced by each is more concentrated and ignites more readily. Any use of fire near the animal must therefore take account of the gas present in the surrounding air.\n\n### Elder Scylla\n\nIn the Elder, the interval before regeneration is so brief that separation and cauterisation must occur together. Prolonged exposure to its gas has also been associated with degradation of Aura coherence. Appropriate respiratory protection is indispensable.\n\nI once observed a team attempt to reduce the seven heads of a common Scylla without fire Dust. They ultimately withdrew with more heads to contend with than they had possessed at the outset. Their report is a fine example of why an acquaintance with a Grimm's reproductive or regenerative habits belongs in a Huntsman's education.","titan":false},{"id":"grimm-054","number":54,"title":"The Eruptodon","classification":"Ankylosaurid class; geological Grimm of Solitas, near Mantle","text":"The smallest Eruptodons resemble ordinary freshwater turtles, save for the characteristic pale markings of the Grimm. They consume stone, which is incorporated into the growing carapace. Over many decades this material accumulates in layers. The older animal eventually settles in a region rich in suitable geological material and remains there for centuries. Igneous rock builds over the original shell, until the structure produces the heat, gases and lava expected of a volcanic formation.\n\nWhen the local resources are exhausted, the animal rouses itself. The process is accompanied by seismic activity, an ash column and lava ejection. The apparent volcano subsequently rises and relocates. I can offer no confirmed anatomical vulnerability of practical value during this event. A Huntsman's role is to recognise the change and assist in removing the population from its vicinity.\n\n### Alpha and Elder Eruptodon\n\nThe Alpha has completed more than one period of settlement and relocation. The Elder has completed several such cycles and may carry on its back what geological surveys have recorded as part of a mountain range. At that age a single relocation may render existing maps inaccurate.\n\nI have stood near a dormant Eruptodon and failed to recognise it as anything other than a volcano. The temperature, emissions and visible rock were quite unremarkable. I discovered what I had been looking at only afterwards. The experience has made me rather more appreciative of the geologists with whom we share Solitas. Any confirmed relocation should be followed by an amendment to the geological records and verification of the animal's new period of dormancy.","titan":false},{"id":"grimm-055","number":55,"title":"The Snaptrapper","classification":"Flora class; jungle interior of Menagerie","text":"The Snaptrapper is a rooted carnivorous Grimm with a large red-orange flower bearing pale markings. Three distinct forms of vine arise from the central structure. The snap-vines close rapidly upon contact; thorned vines secrete a neurotoxin; and the unarmed vines restrain quarry. The central pod contains a digestive fluid capable of dissolving bone. Aura delays this process but does not permit an indefinitely prolonged exposure.\n\nThe animal produces a chemical secretion which induces curiosity directed towards its position. The affected individual commonly attributes the inclination to his own judgement rather than an external stimulus. I have retained the term *pheromone* for convenience, although its precise neurological action is unknown. Familiarity with the sensation allows one to recognise it and walk away. The plant cannot pursue.\n\nFire applied to the root system destroys its capacity to recover. Individual vines can be severed at their attachments, and destruction of the flower brings an end to the attractant.\n\n### Alpha Snaptrapper\n\nThe attractant produces a stronger compulsion. The digestive fluid and neurotoxin are more potent, and the roots extend farther and deeper into the soil. An isolated injury to the root network is therefore less effective than it is in a young plant.\n\n### Elder Snaptrapper\n\nThe vine network may occupy a substantial section of jungle, with the flower concealed at its centre. Exposure to the secretion begins well beyond the apparently occupied territory. The subject may gradually alter course towards the flower without noticing the deviation. Menagerie's experienced Faunus Huntsmen have developed preparations which reduce this influence. These should be obtained before an expedition into known Elder territory.\n\nOn one occasion in Menagerie I felt a most peculiar interest in a gap among the trees. Having been properly briefed, I recognised the sensation and went the other way. It was an admirably uneventful encounter.","titan":false},{"id":"grimm-056","number":56,"title":"The Nonapus","classification":"Cephalopod class; oceanic possession Grimm","text":"In its exposed form the Nonapus resembles an octopus, with eight grasping tentacles and a plated, skull-like head. It moves readily through water and produces an ink-like secretion which temporarily obscures visibility. Its own body is relatively fragile. The feature which distinguishes it from other marine Grimm is its ability to occupy the body of another Grimm and direct that animal's movements.\n\nThe Nonapus apparently gains access to the host's nervous system, taking advantage of the host's existing anatomy and capabilities. An Ursa under its influence, for example, remains physically an Ursa but exhibits a markedly different quality of decision-making. I have encountered such a combination myself. The improvement in the Ursa's behaviour was quite unmistakable.\n\nThe Nonapus will abandon a host which has become too damaged to serve its purposes. Once exposed, its central nerve cluster is vulnerable to injury through the upper portion of the head, between the eyes. The ordinary form is capable of directing one or two hosts.\n\n### Alpha Nonapus\n\nThe Alpha may combine three or four Grimm into a coordinated group. The components undertake complementary activities rather than pursuing their customary individual inclinations.\n\n### Elder Nonapus\n\nOne documented combination involved a Nevermore engaged in aerial observation, terrestrial Grimm providing physical engagement, and a Seer employed in communication. All appeared to operate under the Elder's direction. The implications for the study of Grimm intelligence are considerable. It is not clear whether the Elder suppresses the intelligence of each host entirely or retains some use of its existing faculties. What is clear is that an account of the host alone is insufficient to predict its behaviour.","titan":false},{"id":"grimm-057","number":57,"title":"The Golem","classification":"Elemental class; animated clay Grimm","text":"The Golem consists of a semi-liquid mud-like substance containing solid bone fragments and a skull bearing the ordinary Grimm mask. It has no permanent external configuration. Portions of the substance can be hardened and shaped into weapons, protective structures or limbs, and may subsequently return to a fluid condition. A cutting weapon passing through unhardened material leaves little lasting damage, as the clay flows together behind it. Impacts are similarly dispersed.\n\nExtreme cold is effective because it removes the fluidity necessary for this continual rearrangement. Once the mass has frozen, the skull can be located and struck. The bone inclusions may be dispersed widely and the skull is not invariably where one would expect to find it from the Golem's current outline.\n\n### Alpha Golem\n\nThe clay is denser and more voluminous. Hardened portions approach stone in density, and the change between configurations is more rapid. An Alpha requires correspondingly more ice Dust to immobilise its entire body.\n\n### Elder Golem\n\nThe response to an approaching blow appears almost reflexive. Hardened material exceeds ordinary stone in density and the volume of clay is such that local freezing may leave considerable portions active. Sustained cooling is necessary before the solid components can be examined with any confidence.\n\nI recall a student cutting at a Golem for nearly four minutes. Every cut was promptly closed. I allowed the demonstration to continue somewhat longer than was strictly necessary before producing the ice Dust. The student has carried it on every subsequent mission. An excellent result, educationally speaking.","titan":false},{"id":"grimm-058","number":58,"title":"The Cyclops","classification":"Giant class; cave systems of the Patch forest region","text":"The Cyclops occupies cave systems and ordinarily does not leave them. It is heavily plated across the back and shoulders, with a large central eye which is solid and resistant to ordinary damage. This last feature deserves mention because the eye is precisely where a Huntsman accustomed to other Grimm might expect to find a vulnerability.\n\nThe animal is defensive rather than actively itinerant. I have no reliable report of one leaving its cave in pursuit of negative emotion outside. Within the cave its reach and strength are considerably enhanced by the limitations imposed on its quarry's movement. The raising of an arm precedes a blow, and in a sufficiently narrow passage there may be room beneath the arc where there is none to either side. An observer at the entrance retains a much more satisfactory avenue of withdrawal.\n\n### Alpha Cyclops\n\nThe Alpha occupies larger passages, whether by selection or by gradually enlarging its existing cave. The length of its arms permits it to cover a greater portion of the available space. It may also be more reluctant to approach the entrance when disturbed.\n\n### Elder Cyclops\n\nThe surrounding rock has in some cases settled around the animal over decades, while its movements have altered the passages. The interior of such a cave is particularly difficult to interpret as a natural formation. I do not advise entering it for the purpose of observing the Elder.\n\nI have examined a Cyclops from a cave entrance. Its solid eye reflected the light of my lantern. I made the appropriate notes and left. I cannot offer a first-hand account of close physical engagement within the cave, and on this occasion I have no objection to that deficiency in my experience.","titan":false},{"id":"grimm-059","number":59,"title":"The Bahamutt","classification":"Hyenid class; pack-hunting Grimm of Menagerie","text":"The Bahamutt has a black coat, a disproportionately powerful jaw and a pale facial mask. The claws are retractable, permitting efficient locomotion across different surfaces. Packs maintain prolonged pursuit and frequently direct their attention towards isolated members of a party. The trunk is comparatively lightly plated. Removal of the dominant individual disrupts the organisation of the group.\n\n### Vocal imitation\n\nThe common Bahamutt reproduces voices it has heard with extraordinary fidelity. It employs the calls to draw quarry towards itself or separate an individual from his companions. At this stage its repertoire appears limited to material it has actually heard. A novel verification phrase agreed before entering its territory can expose the imitation.\n\n### Alpha Bahamutt\n\nThe Alpha is capable of constructing unfamiliar sentences from previously heard speech. It can respond to a question with material which appears contextually appropriate while maintaining the voice of a particular person. Verification based upon the mere fluency or plausibility of an answer is therefore inadequate.\n\n### Elder Bahamutt\n\nThe Elder appears to possess a functional understanding of which statements are likely to elicit a particular human or Faunus response. It can maintain a sufficiently convincing exchange that the listener may forget the necessity of verification. I hesitate to describe this as comprehension of language in the ordinary sense, although the distinction is becoming increasingly difficult to establish from observation alone.\n\nI once heard what I took to be the voice of a colleague forty metres away in dense Menagerie brush. The response to my initial challenge sounded entirely natural, even down to the man's manner of speaking. It was not my colleague. Since that encounter I have insisted upon novel verification arrangements which depend upon information agreed in advance rather than the recognisability of a voice.","titan":false},{"id":"grimm-060","number":60,"title":"The Titan Leviathan","classification":"Cetacean Titan class; deep ocean","text":"### Material on record\n\nI use the Titan designation for this form because the ordinary coastal Leviathan, itself an animal of considerable size, provides little useful indication of its dimensions. The Titan is whale-like, with extensive armour covering most of the body. It resides in water of a depth beyond the operating range of our present vessels. The rare surface events are more often reported initially as weather disturbances or navigational anomalies than as Grimm sightings.\n\nOf greater importance than its size is a relationship between the severity of the force directed against the creature and its subsequent development. Following sustained military engagements or prolonged Dust application, later observations have recorded an increase in both physical dimensions and capability. The energy directed towards its destruction appears to contribute to its growth. The mechanism has not been determined, but the consistency of the relationship is sufficient to warrant the suspension of ordinary engagement methods.\n\nThe Titan Leviathan produces powerful acoustic disturbances, electrical discharges through seawater, and waves of enormous size as a consequence of its movements. Acoustic activity has been associated with structural failure on the ocean floor. Each of these capabilities appears to increase following an engagement.\n\n### Observed and theoretical limitations\n\nThe less extensive ventral plating of the common Leviathan presumably persists. No available account demonstrates that this feature can be exploited at Titan scale. Denying the animal the energy of an attempted engagement may prevent the associated acceleration in its development; whether it would meaningfully affect the animal's independent rate of growth is unknown.\n\nI have seen the wake of a Titan Leviathan from approximately sixty kilometres away. Our captain was obliged to alter course and reduce speed despite the fact that the creature was travelling in the opposite direction. I wrote seven pages on the observation and derived remarkably little of immediate practical use for a Huntsman. What I can say with conviction is that a directed attack upon it must not be undertaken merely because military weapons are available. Confirm its position, warn the coastal authorities and assist in evacuation.","titan":true},{"id":"grimm-061","number":61,"title":"The Titan Lich","classification":"Geist Titan class; mass possession and terrain alteration","text":"The Titan Lich is a vast, partially incorporeal mass from which individual Geists emerge. It is capable of producing hundreds of thousands of these smaller agents and appears to direct them throughout the surrounding territory. The parent mass does not retain a stable outline. Conventional strikes have produced little measurable injury to it.\n\nThe spawned Geists occupy inorganic material in the manner already described for the ordinary Geist. They also possess dead animals, dead Grimm and the remains of humans and Faunus. In the latter cases the occupied body has exhibited the Semblance of the deceased, although the precision of its use appears dependent in part upon the condition of the remains. This observation is particularly difficult to reconcile with our understanding of the relationship between the body, Aura and Semblance. I do not have a satisfactory explanation.\n\nPossession of stone, earth and structures by large numbers of Geists causes continuous alteration of the occupied territory. Roads may cease to exist, walls change position and familiar routes become impassable. An accurate map at the beginning of an encounter may be of little use later in it.\n\n### Limits of the possession field\n\nThe spawned Geists remain susceptible to elemental disruption. Sustained fire can reduce the density of active possessions, but does not stop their production. There appears to be a maximum effective distance between the parent and its agents. Whether a platform could operate beyond that distance while retaining the means to affect the parent remains uncertain. Recovery or securing of the dead ahead of its arrival would deprive it of access to their Semblances.\n\nI have examined four contact reports in the Beacon archive. All describe the withdrawal of the engaged forces and their return only after the creature had relocated of its own accord. In one case the original route of withdrawal had been physically altered. The team nonetheless managed to leave. That account is of considerable importance to future evacuation arrangements, and I have marked it accordingly in the archive.","titan":true},{"id":"grimm-062","number":62,"title":"The Titan Wyvern","classification":"Draconic-wing Titan class; siege Grimm","text":"The Fall of Beacon provides an unfortunately well-documented indication of the destructive capabilities of a Wyvern. The creature responsible for that event was not a Titan. The distinction must be maintained in any assessment of the latter.\n\nThe Titan Wyvern retains the characteristic armoured head, massive body and wings of the ordinary form. Its wingbeats displace an enormous volume of air, complicating approaches by aircraft. The armour has resisted the heaviest ordnance available during the single confirmed contact. Its ventral surface and the head are presumed to remain the comparatively vulnerable regions, although no satisfactory demonstration of this has been made at Titan dimensions.\n\n### Production of Grimm\n\nThe Wyvern releases material from which Grimm manifest beneath its flight path. In the Titan, both the quantity and the variety of these creatures are considerably greater. The resulting population includes forms already capable of combat which would ordinarily require years of development. They remain in the territory after the parent has departed.\n\nThe production appears dependent upon flight. Grounding the creature may therefore interrupt the deposition of new Grimm, although the presence of its full mass on the ground would introduce difficulties of an altogether different order. I have no reliable estimate of the force required to accomplish it.\n\nThe appropriate records of a Titan Wyvern's passage should include the areas in which spawn were deposited, not merely the position of the parent. Removal of the latter does not constitute clearance of the affected territory. That clearance must be planned separately, after civilian evacuation and a response by the appropriate military authorities.","titan":true},{"id":"grimm-063","number":63,"title":"The Shaper","classification":"Unique Titan; soul-altering Grimm; last known member of its kind","text":"I spent twelve minutes in the presence of the Shaper. My seven pages of observations from those minutes are the principal basis for this entry. I was permitted to leave. I cannot attribute my survival to any accomplishment of my own.\n\nIts outward form is not permanent, although it retains the dark substance and pale bony formations associated with other Grimm. What struck me particularly was the precision of its movements. Every portion of the body appeared subject to deliberate control. I observed none of the incidental shifting of weight, adjustment of posture or involuntary motion by which even a motionless living thing ordinarily betrays its activity. The impression was an extremely peculiar one.\n\nI have reason to believe that the Shaper is the last of a formerly existing line, though I cannot establish what became of the others. Nor can I determine the age of the surviving individual.\n\n### Contact and alteration of the soul\n\nPhysical contact produces an alteration in the affected person's sense of identity. Accounts of brief exposure describe an impression of the self having been rearranged. Many of the individuals recovered fully over a period of weeks; some did not recover completely. There is no satisfactory testimony from persons subjected to sustained contact.\n\nThe effect appears proportional to the extent and duration of contact. The Shaper seems to alter its subject towards a condition it considers preferable, although I have no indication of the criteria by which it makes that judgement. The primary disturbance is not an ordinary physical injury or loss of memory. It concerns the coherence of the individual as a person. I have resisted the temptation to give the process a more elaborate explanation than the evidence permits.\n\nDistance is the only known means of avoiding the immediate effect. The Shaper's control of its own body makes it difficult to establish whether a sustained ranged engagement would maintain that distance. Its failure to attack me is an observation about one encounter, not a reliable general property of the animal.\n\n### Personal memorandum\n\nThere was an interval of approximately forty seconds during which neither the Shaper nor I moved. I had the distinct impression that it was deciding what to do with me. What I found unusual afterwards was that I had not been afraid. I am ordinarily quite afraid when something of that nature is deciding whether I should continue to exist. I recorded the absence of fear immediately after leaving.\n\nI do not know whether that observation has any significance. I include it because I would be rather less comfortable omitting it.","titan":true},{"id":"grimm-064","number":64,"title":"The Titan Death Stalker","classification":"Arachnid Titan class","text":"Two documented sightings form the basis of the following account. The exoskeleton covers most of the animal. The articulations of the legs, the eyes and portions of the underside retain a comparatively exposed position, although the dimensions of the animal render any approach to them difficult.\n\nThe terminal sting is as large as a substantial structure. Its raised, curved preparation remains recognisable in both reports and is visible at considerable distance. A strike involves an area rather than an individual object. The resulting contamination persists over the affected ground, presenting a danger upon subsequent contact. The venom retains the unusual interaction with Aura observed in the Orion Death Stalker and appears capable of interfering directly with Aura regeneration.\n\nThe luminescence of the sting is the most satisfactory means of tracking the animal at a distance. In poor visibility it has been mistaken for a settlement by aircraft navigators, appearing as a moving area of green-gold light beneath the clouds. I would strongly encourage observers to record the movement of such a light rather than approaching to confirm its source.\n\n### Notes for the authorities\n\nThe anatomy suggests the same broad limitations as those of younger Death Stalkers. None has been demonstrated to offer a practicable means of destroying the Titan. The position and movement of the sting, on the other hand, are useful in arranging the removal of people from the surrounding area. Any ground struck by it should remain closed pending examination of the contamination. The fact that the initial impact has passed is not a sufficient reason to regard the ground as safe.","titan":true},{"id":"grimm-065","number":65,"title":"The Titan Shai-Hulud","classification":"Annelid Titan class; deep desert of Anima","text":"The presence of the Titan Shai-Hulud demonstrates the possible extent of the line's growth in the absence of effective predation. Even an Ancient Blind Worm is unlikely to be capable of subduing an individual of these dimensions. The animal is identifiable primarily through the changes it produces in the desert rather than through ordinary observation of the body.\n\nA confirmed surfacing event produced a crater which remained visible for weeks. The advance of the creature beneath the sand generates a moving ridge of dune-like proportions, readily visible from aircraft. The medium throughout its territory appears to have been altered by prolonged occupation. Sand moves with the animal on a scale considerably exceeding the displacement expected from its body alone.\n\n### Theoretical limitations and observation\n\nSolid rock remains the only confirmed refuge from the Shai-Hulud line, and is presumed to afford the same protection from the Titan. This is of limited consolation in the deep desert, where exposed geological substrate is scarce. A reported eye within the jaw represents a potential anatomical vulnerability, but its position makes it of very little value for planning a response to an animal of this size.\n\nThe dune formation preceding emergence is a more useful feature. It can be observed at sufficient distance to establish the creature's general course and warn populations ahead of it. Routes to true rock surfaces must be identified before entering the vicinity.\n\nI have not visited the deep interior of Anima. The evidence for this entry consists of aerial surveys and the reports of pilots who initially described the moving ridges as geological anomalies. I have arranged for the appropriate correction to the archive. I would advise against obtaining additional measurements from the ground merely because the measurements presently available were taken from the air.","titan":true},{"id":"grimm-066","number":66,"title":"The Titan Rookin","classification":"Shark Titan class; deep ocean","text":"The ordinary Alpha Rookin may approach the dimensions of a cruiser. The Titan inhabits considerably deeper transit corridors and its movements rarely bring it within ordinary observation distance of land. One confirmed approach was initially identified in a geological survey as an unusual formation upon a coastal cliff. The formation, approximately four hundred metres wide, is consistent with the impact of the animal's heavily reinforced skull.\n\nThe characteristic rotating current of the Rookin becomes a large-scale suction event in the Titan. Models based upon the available observations suggest that water may be drawn away from the shore at a rate and over an area more commonly associated with major tidal phenomena. The animal's luminous flank markings are visible from aircraft when it travels sufficiently close to the surface.\n\n### Anatomical considerations\n\nThe gill regions and the underside retain lighter armour than the skull. Their orientation complicates any attempt to reach them from the platforms most likely to carry weapons of sufficient power. The skull is so densely reinforced that there is little reason to regard it as a useful target. These are comparative anatomical observations, not demonstrated methods of destroying the animal.\n\nA change in the prevailing current has been observed prior to the establishment of a Rookin's typhoon. At Titan dimensions this may provide enough warning to remove people from an affected stretch of coastline. I have asked the four relevant maritime jurisdictions to include anomalous deep-water currents in their routine observations. Two have implemented the request in part. I continue to correspond with the remaining authorities on the matter.","titan":true},{"id":"grimm-067","number":67,"title":"The Titan Nevermore","classification":"Avian Titan class; upper atmosphere above Vale and Mistral","text":"In the only confirmed Titan Nevermore report, the passage of the animal overhead produced approximately four minutes of shadow across an area whose eastern and western observers could not see one another. The extent of that shadow offers a more useful indication of its dimensions than an unsupported estimate of wingspan. The creature appears to spend much of its time at altitudes inaccessible to ordinary Huntsman patrols.\n\nIndividual feathers embedded during its passage have remained as substantial features of the terrain. The characteristic skull-first dive of the younger Nevermore persists, but the area of impact is now too large for ordinary local evasion. The onset is visible from a considerable distance, and should be treated as warning of a regional impact rather than an impending strike against a single person.\n\n### Theoretical limitations\n\nThe neck junction and wing membranes are comparatively vulnerable throughout the line. Damage to a wing might impair the symmetry of its flight and the accuracy of subsequent dives. No weapon capable of producing the necessary injury has been demonstrated under the conditions recorded. The effectiveness of the feather discharge is also reduced at low altitude, although I know of no established method of inducing a Titan Nevermore to descend into restricted terrain.\n\nThe observer who recorded the four minutes of shadow did so with admirable precision. I have written a note to that effect in the archive. A progressive change in light which is inconsistent with cloud movement may be the earliest useful warning from the ground. A person recognising it should begin leaving its path before stopping to establish the identification with certainty.","titan":true},{"id":"grimm-068","number":68,"title":"The Titan King Taijitu","classification":"Multi-headed serpent Titan class; deep wilderness of Mistral","text":"The presence of this creature was established through irregularities in successive surveys of the Mistral wilderness. Rivers had been displaced, valleys altered and portions of the treeline no longer corresponded with the earlier maps. These changes are consistent with the passage and coiling of an immense serpentine body.\n\nThe two principal heads appear to act with a single strategic intelligence while retaining independent means of observing and attacking. This goes considerably beyond the increasing cooperation observed in the Apep and Orochi. The familiar interference between the heads of a common King Taijitu is almost wholly absent as a behavioural limitation, although the physical arrangement of the heads remains unchanged.\n\nThe body may displace watercourses or obstruct valleys simply by coiling. The reach of the heads in a lunge is sufficient to endanger observation from within the same valley system.\n\n### Anatomical considerations\n\nThe heads must still occupy distinct physical positions. An approach which brings them towards the same object from the same direction may cause mechanical interference, in principle. I have no evidence that maintaining such a position relative to the Titan is practicable. The disparity in the plating of the white and black heads, noted in the younger forms, is not sufficiently documented here to be of reliable use.\n\nI have drawn the attention of the relevant survey authorities to the importance of comparing successive maps. Unexplained changes in the courses of rivers, valleys or extensive forest boundaries should be investigated from the air, not by dispatching an unprepared party to walk the changed ground. Settlements in adjacent valleys should be warned when the creature's position is confirmed.","titan":true},{"id":"grimm-069","number":69,"title":"The Titan Beringel","classification":"Great ape Titan class; Vale wilderness","text":"The Titan Beringel retains the massive forelimbs and armoured upper body of the ordinary form. The impact of both fists upon the ground is recorded by regional instruments as a seismic event. In the confirmed case the epicentre lay within a clearing in the deep forest of Vale. The distribution of displaced vegetation and altered ground was inconsistent with an ordinary tectonic disturbance.\n\nI regard the intelligence of this animal as at least as significant as the physical observations. The standard Beringel adapts to a particular encounter. The Elder plans its engagement. The Titan appears to have accumulated the benefit of both behaviours over centuries. It is insufficient to describe it as intelligent in comparison with other Grimm; the available evidence suggests intelligence of an exceptionally high order without that qualification. The possibility that it understands the likely response of our institutions to its actions must be given serious consideration, though I cannot establish this from the single confirmed event.\n\n### Comparative anatomy\n\nThe flanks and abdomen remain the comparatively exposed regions, but the animal is particularly attentive to approaches towards them. The overhead strike retains its visible preparation, offering warning of the impending impact. It will withdraw from an unfavourable situation, although its assessment of what constitutes an unfavourable situation is likely to be considerably better developed than that of the common form.\n\n### Field note\n\nI came across the original seismic report eighteen months after it was filed, during my annual examination of regional anomalies. I subsequently visited the clearing. The treeline had been pushed outwards from its former survey boundary. I measured the displacement and found the original report quite sufficient in its essentials.\n\nThere is no reason to approach a newly reported epicentre on foot when it can be examined from the air. In this instance it was the comparison with the earlier survey, rather than proximity to the animal, which provided the useful evidence.","titan":true},{"id":"grimm-070","number":70,"title":"The Titan Lancer","classification":"Insectoid Titan class; collective swarm manifestation","text":"The Titan designation in this case applies to the swarm as a whole rather than to the dimensions of a single creature. At its centre is an exceptionally developed Elder Lancer. Its wings produce movements of air around which the surrounding swarm organises itself, and its stinger projectiles have penetrated the hull plating of a small military aircraft.\n\nThe number of associated Lancers in the confirmed event could not be determined by the observers. Their formation maintained cohesion under wind conditions which would ordinarily disperse an insect swarm. From the ground it was first reported as an unusually dense coastal storm front. Its movement subsequently proved inconsistent with the prevailing weather. The coordinated release of stinger projectiles produces saturation of a large area rather than attacks upon individual quarry.\n\n### Organisation of the swarm\n\nThe central Elder's movements provide the best indication of the direction and timing of the swarm's activities. Its removal would presumably interfere with their coordination, as does removal of a Queen in a smaller group. I have no satisfactory evidence that the necessary approach to the Elder is achievable. The interval following a simultaneous volley remains a period of reduced projectile activity while the stings regenerate, although it is very brief.\n\nThe aircraft sent to investigate the anomaly returned despite the damage it sustained. The crew furnished a particularly detailed description of the formation and its movements. I have requested that the quality of their work be recognised appropriately. Their report is of considerably more value than any additional attempt to count individual Lancers from within the formation would be.\n\nThe projected course of a Titan swarm should be employed chiefly to inform civilian evacuation. The effectiveness of any aerial intervention remains unproven.","titan":true},{"id":"grimm-071","number":71,"title":"The Titan Sea Feilong","classification":"Serpentine Titan class; oceanic and atmospheric Grimm","text":"The confirmed observation was made by the crew of a vessel which initially mistook the animal for an unusual cloud formation extending along the horizon. Its motion opposed the prevailing wind. Before the ensuing discharge the captain altered course, on the strength of the navigator's anomaly report. This decision accounts for the survival of the vessel and, consequently, for the existence of the report.\n\nThe Sea Feilong moves between the ocean and the upper atmosphere. At Titan dimensions its electrical activity affects both media over very large areas. Navigational instruments, communications and other electrically sensitive equipment have been disrupted at distances more usually associated with regional weather systems. The movement of the body between water and air also produces significant disturbances independently of its deliberate discharges.\n\n### Comparative anatomy\n\nThe ventral scales remain less substantial than the dorsal armour. The tendrils, previously identified as an important means of interfering with lightning production, are now partly plated and appear more closely integrated with the surrounding anatomy. Sustained injury would presumably be required to produce the same interruption observed in the younger forms. The transition between water and air offers a brief period in which the animal's position is more predictable. None of these observations has been successfully employed to destroy the Titan.\n\nI have been particularly impressed by the conduct of the navigator and captain in the surviving account. Neither knew the correct classification of the thing they had seen. Both recognised that the observed conditions did not accord with what they ought to have been seeing, and acted upon that fact. Unexplained electromagnetic disturbances at sea deserve investigation from outside the affected area, with the possibility of a Sea Feilong in mind.","titan":true},{"id":"grimm-072","number":72,"title":"The Titan Manticore","classification":"Hybrid Titan class; highland atmospheric and terrestrial Grimm","text":"The Titan Manticore retains the leonine construction, wings and scorpion-like terminal sting of the standard form. Observations from highland regions associate its repeated use of the wings with disturbances of local weather patterns. The scale of the air displaced during ordinary flight is sufficient to affect conditions throughout a substantial corridor.\n\nIts fire is projected across areas and produces sustained combustion after contact. The venom, by contrast with that of the common Manticore, appears to act directly upon Aura. These two capabilities are employed in conjunction with the movement of the animal in flight. By the time the animal reaches this stage, it is difficult to identify periods during which any one capability is being used wholly independently of the others.\n\n### Comparative anatomy\n\nThe wing membranes remain exposed during flight and injury to them could, theoretically, ground the animal. Such an outcome would leave a creature of extraordinary mass still capable of fire production and envenomation on the ground. There is no demonstrated threshold of injury at which this could be achieved.\n\nThermal activity precedes fire production, the tail assumes its customary arc before a strike, and a change in the wingbeat precedes a dive. All three are visible at considerable distance, though they may occur almost concurrently. These signs are of greater practical value for warning an observation party than for directing it towards the animal.\n\nI have shortened the interval between my examinations of highland atmospheric anomaly reports. Several observations which would have been classified separately in an ordinary review may acquire a rather different significance when placed alongside one another. Ground observations within the area of possible fire projection are not advisable. The best available records are those obtained remotely or from aircraft outside the affected corridors.","titan":true},{"id":"grimm-073","number":73,"title":"The Titan Sphinx","classification":"Hybrid Titan class; deep desert of Vacuo","text":"### Antiquity and territory\n\nThere is a difficulty with the classification of the Titan Sphinx which I have not encountered to the same extent in the other entries of this volume. It is not merely a very old Sphinx. The geological and historical evidence indicates that it has occupied the deep desert of Vacuo for a period extending beyond the earliest records of the region. It predates the Kingdoms and the settlements from which Vacuo subsequently developed. I have checked the oldest references against the geological evidence on several occasions and remain unwilling to assign a precise age.\n\nIt is possible that the position chosen for Vacuo by its founders owed something to the limits of the Sphinx's territory. I have found no direct acknowledgement of this in the surviving records. The suggestion is mine, and should not be mistaken for an established historical fact.\n\nThe body retains the leonine construction of the younger forms. The wings cast a shadow of sufficient extent and regularity that I have examined what appears to be a corresponding periodic pattern of shade preserved in the growth rings of desert plants. Its fire has repeatedly subjected portions of the desert to extreme heat, producing extensive formations of glass. The extent of these formations provides the most useful physical indication of the territory it has occupied. The snake tail is capable of acting with such independence that, for the purpose of observation, it should be considered separately from the principal body.\n\nThe rear plating is less substantial than that of the face and chest. The familiar restriction upon the rearward direction of fire probably persists. I have not established whether either feature offers a practical means of engagement at the scale involved, and I am considerably more interested in another aspect of the animal's behaviour.\n\n### On the question\n\nThe Titan Sphinx speaks.\n\nI have considered every alternative explanation which I could devise for the surviving accounts and have found none which I regard as satisfactory. Before engaging a person entering its territory, the creature has been known to address a question to that person and await a reply. The questions differ from one individual to another and bear no resemblance to the clever riddles of children's tales. They concern the particular individual to whom they are addressed. The knowledge exhibited by the Sphinx is not readily attributable to ordinary observation.\n\nThere are seven accounts of relevance to this behaviour in the archive. Five concern individuals who provided answers the creature apparently accepted and were subsequently permitted to leave. The remaining two have been reconstructed from the investigations made after the individuals failed to return. Glass formations were found at the relevant locations. I have taken great care not to confuse what those investigators found with what any person actually witnessed.\n\nThe five surviving accounts agree upon one particularly curious point. Each individual felt that the answer was already known to them. The difficulty lay in giving it. I have found no similarity in the wording which would justify attempting to devise a general answer, nor do I believe that such an exercise would be particularly useful. The question appears to concern something substantially more personal than the ability to solve a problem of language or reasoning.\n\nThat this behaviour has permitted people to leave the territory alive deserves greater weight than an untested supposition concerning the relative thickness of the creature's armour. I recommend examination of the survivor accounts in preference to any attempt to construct a military response based on the ordinary Sphinx.\n\n### My own encounter\n\nI went to the deep desert to investigate the glass formations. I examined the geological evidence and the growth of the plants in the occupied region. I also encountered the Sphinx itself.\n\nIt asked me a question.\n\nI shall not reproduce it here. It was addressed to me, and I do not think the question or its answer would be of any use to another person. I knew what I ought to say almost as soon as I understood what had been asked. I found that knowing it and actually saying it were quite different matters.\n\nWhen I had answered, the Sphinx regarded me for a little while longer. It then turned and walked away. I remained where I was until I could no longer see it.\n\nI returned to Beacon and wrote this account. I have not told anyone the question or the answer. I am not withholding a means by which another Huntsman might secure his safety. On the contrary, I believe that the nature of the question is such that my answer would furnish him with no advantage whatsoever.\n\nI will confirm the observation made by the five individuals whose accounts I had read before my departure. The answer was one I already knew. I would add to their observations that the difficulty of saying something and the difficulty of having said it are not necessarily the same. I have the impression that the Sphinx, which has had considerably longer to examine people than I have, is quite aware of the distinction.\n\nI have no further observations to add on this subject.\n\n*Peter Animus Port*  \n*Beacon Academy*","titan":true}];
+const INTRO = "I have spent a considerable portion of my career studying the Grimm, and rather more of it being pursued by the subjects of that study. The latter has occasionally proved the more informative of the two occupations.\n\nThe animal names and classifications used throughout this book refer to the outward resemblance of a Grimm to ordinary wildlife. I would hesitate to call a Beowolf a wolf in any biological sense. There are sufficient peculiarities in the nature of the Grimm to warrant treating them separately. I have retained the familiar field names, nevertheless, since a Huntsman in the field has little use for an elaborate taxonomy if he cannot recognise the creature in front of him.\n\nThe terms Minor, Alpha, Elder and Ancient are used where they are appropriate to the line under discussion. Size alone is an unreliable indication of age. Behaviour, the development of the bony armour, and the manner in which a creature responds to unfamiliar circumstances are often more revealing. Where my observations are incomplete, I have said so. I would rather leave a question unanswered than send a student into the woods with a handsome piece of nonsense in his head.";
 
-// =============================================================
-// FIREBASE CONFIG
-// Paste the SAME config that already works on your current site.
-// Firebase Console → Project settings → Your apps → Web app → Config
-// =============================================================
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-    apiKey: "AIzaSyAAOVSAJ6C4l9GvvQB0_2ZNkAYt1UTrcnY",
-    authDomain: "storieswith.firebaseapp.com",
-    databaseURL: "https://storieswith-default-rtdb.firebaseio.com",
-    projectId: "storieswith",
-    storageBucket: "storieswith.firebasestorage.app",
-    messagingSenderId: "811341249061",
-    appId: "1:811341249061:web:282d5fa5ca99199ab3ddcc",
-    measurementId: "G-5RXTPT9XTZ"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const uid = () => crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#039;", '"': "&quot;"
-}[c]));
-const timestampToMs = (value) => value?.toMillis?.() || 0;
-
-const dashboardView = $("#dashboardView");
-const editorView = $("#editorView");
-const storyGrid = $("#storyGrid");
-const emptyStories = $("#emptyStories");
-const storySearch = $("#storySearch");
-const sortSelect = $("#sortSelect");
-const syncPill = $("#syncPill");
-const syncText = $("#syncText");
-const storyTitle = $("#storyTitle");
-const characterSelect = $("#characterSelect");
-const noCharacters = $("#noCharacters");
-const characterWorkspace = $("#characterWorkspace");
-const portraitFrame = $("#portraitFrame");
-const portraitImage = $("#portraitImage");
-const portraitInput = $("#portraitInput");
-const charName = $("#charName");
-const charAge = $("#charAge");
-const charHeight = $("#charHeight");
-const customFields = $("#customFields");
-const sectionList = $("#sectionList");
-const sectionTitleInput = $("#sectionTitleInput");
-const sectionContent = $("#sectionContent");
-const saveState = $("#saveState");
-const characterSerial = $("#characterSerial");
-
-const modalBackdrop = $("#modalBackdrop");
-const modalForm = $("#modalForm");
-const modalTitle = $("#modalTitle");
-const modalDescription = $("#modalDescription");
-const modalEyebrow = $("#modalEyebrow");
-const modalInputLabel = $("#modalInputLabel");
-const modalInput = $("#modalInput");
-const modalUploadWrap = $("#modalUploadWrap");
-const modalFile = $("#modalFile");
-const modalFileName = $("#modalFileName");
-const modalSubmit = $("#modalSubmit");
-
-let stories = [];
-let currentStoryId = null;
-let currentStory = null;
-let characters = [];
-let activeCharacterId = null;
-let activeSectionId = null;
-let lastRenderedSectionId = null;
-let unsubscribeStories = null;
-let unsubscribeStory = null;
-let unsubscribeCharacters = null;
-let modalResolver = null;
-let saveTimer = null;
-let pendingSave = null;
-let savedSelection = null;
-
-const currentCharacter = () => characters.find(c => c.id === activeCharacterId) || null;
-
-function setSync(status, text) {
-  syncPill.classList.remove("online", "error");
-  if (status) syncPill.classList.add(status);
-  syncText.textContent = String(text || "").toUpperCase();
+// Original Grimm Library project (not the unrelated storieswith project).
+const CONFIG = {apiKey:"AIzaSyCfEtfiU5swXvVkqt4shp8i6h4JYI8ES7U",authDomain:"dand-3c76a.firebaseapp.com",projectId:"dand-3c76a",storageBucket:"dand-3c76a.firebasestorage.app",messagingSenderId:"27455098509",appId:"1:27455098509:web:432929f697da9a947d5cc4",measurementId:"G-D1TQM5WJT8"};
+const COLLECTION = 'grimm-library';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ranks = ['E','D','C','B','A','S'];
+const rankLabel = {E:'Weak',D:'Low',C:'Moderate',B:'High',A:'Severe',S:'Catastrophic'};
+const rankResponse = {E:'Low combat threat; a prepared trainee or ordinary licensed Huntsman may suffice.',D:'Dangerous to civilians; one trained Huntsman normally sufficient.',C:'Licensed Huntsman or small team recommended.',B:'Experienced Huntsman team; prepare civilian evacuation.',A:'Multiple Huntsman teams, specialist support and evacuation.',S:'Maximum-response threat; regional emergency.'};
+const stats = [['power','Destructive power'],['durability','Durability'],['speed','Speed'],['intelligence','Intelligence'],['adaptability','Adaptability'],['pressure','Hunting pressure']];
+const states = ['Abundant','Uncommon','Rare','Near-Extinct','Last Member of the Species','Extinct'];
+const normalizeRank = value => {const v=String(value||'').trim().toUpperCase();return ['Z','SSS','SS'].includes(v)?'S':v==='F'?'E':ranks.includes(v)?v:'';};
+const safeImage = value => {const s=String(value||'').trim();return /^https:\/\/[^\s]+$/i.test(s)||/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)?s:'';};
+const normTitle = s => String(s||'').toLowerCase().replace(/^\s*(?:page\s+\d+\s*[:—–-]\s*)?/,'').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+const pad = n => String(n).padStart(2,'0');
+const loadLocal = (key,fallback) => {try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+const saveLocal = (key,value) => {try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
+let bookmarks = new Set((()=>{const v=loadLocal('grimm-bookmarks-v1',[]);return Array.isArray(v)?v:[];})());
+let readingSize = Math.min(22,Math.max(14,Number(loadLocal('grimm-font-v1',16))||16));
+let activeId = String(loadLocal('grimm-active-v1','grimm-001'));
+let overrides = new Map(), records = [], filtered = [], currentUser = null, isAdmin = false, remoteReady = false;
+let db, auth, fs, authApi, editingId = null, firebasePromise;
+const seedMap = new Map(SEED.map(r=>[r.id,r]));
+const rankOf = r => normalizeRank(r.threatTier || r.danger || r.grimmStats?.overall);
+function mergeRecords(){
+ records=SEED.map(r=>{const over=overrides.get(r.id)||{};return {...r,...over,id:r.id,number:r.number,titan:r.titan};});
+ if(!records.some(r=>r.id===activeId)) activeId=records[0].id;
+ renderMetrics();renderList();renderDossier();
 }
-
-function setSaveState(state, text) {
-  saveState.classList.remove("saving", "saved", "error");
-  if (state) saveState.classList.add(state);
-  saveState.textContent = text;
+function renderMetrics(){
+ $('metricCount').textContent=pad(records.length);$('metricTitan').textContent=pad(records.filter(r=>r.titan).length);$('metricRated').textContent=pad(records.filter(rankOf).length);$('metricSaved').textContent=pad(records.filter(r=>bookmarks.has(r.id)).length);
 }
-
-function toast(message, type = "") {
-  const el = document.createElement("div");
-  el.className = `toast ${type}`.trim();
-  el.textContent = message;
-  $("#toastStack").append(el);
-  setTimeout(() => el.remove(), 3400);
+function renderList(){
+ const query=$('search').value.trim().toLowerCase(),kind=$('kind').value,sort=$('sort').value;
+ filtered=records.filter(r=>(kind==='all'||kind==='titan'&&r.titan||kind==='standard'&&!r.titan||kind==='saved'&&bookmarks.has(r.id))&&(!query||query.split(/\s+/).every(word=>`${r.title} ${r.classification} ${r.text} ${r.predatoryState||''}`.toLowerCase().includes(word))));
+ if(sort==='name')filtered.sort((a,b)=>a.title.replace(/^The /i,'').localeCompare(b.title.replace(/^The /i,'')));
+ if(sort==='threat')filtered.sort((a,b)=>ranks.indexOf(rankOf(b))-ranks.indexOf(rankOf(a))||a.number-b.number);
+ $('resultCount').textContent=`${filtered.length} / ${records.length} records`;
+ $('entries').innerHTML=filtered.length?filtered.map(r=>`<button class="entry ${r.id===activeId?'active':''}" data-id="${esc(r.id)}" ${r.id===activeId?'aria-current="true"':''}><span class="entry-no">${pad(r.number)}</span><span><span class="entry-title">${esc(r.title)}${bookmarks.has(r.id)?' ★':''}</span><span class="entry-class">${esc(r.classification.split(';')[0])}</span></span><span class="rank tier-${rankOf(r)}" title="${esc(rankOf(r)?rankLabel[rankOf(r)]:'Not rated')}">${rankOf(r)||'—'}</span></button>`).join(''):'<div class="empty-state">No matching dossiers.</div>';
 }
-
-function showView(name) {
-  dashboardView.classList.toggle("active", name === "dashboard");
-  editorView.classList.toggle("active", name === "editor");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+function inline(raw){return esc(raw).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>').replace(/`([^`\n]+)`/g,'<code>$1</code>');}
+function blocks(raw){return String(raw||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>{if(/^\s*---\s*$/.test(p))return '<hr>';if(/^> /.test(p))return `<blockquote>${inline(p.replace(/^> /gm,'')).replace(/\n/g,'<br>')}</blockquote>`;return `<p>${inline(p).replace(/ {2}\n/g,'<br>').replace(/\n/g,' ')}</p>`;}).join('');}
+function renderNotes(raw){
+ const parts=String(raw||'').split(/^#{1,4}\s+(.+)$/m);let html=blocks(parts[0]);
+ for(let i=1;i<parts.length;i+=2)html+=`<details open><summary><span class="section-no">${pad((i+1)/2)}</span>${inline(parts[i])}</summary><div class="section-copy">${blocks(parts[i+1])}</div></details>`;
+ return html;
 }
-
-function openModal(options = {}) {
-  modalEyebrow.textContent = options.eyebrow || "// CREATE";
-  modalTitle.textContent = options.title || "NEW FILE";
-  modalDescription.textContent = options.description || "";
-  modalInputLabel.textContent = options.label || "NAME";
-  modalInput.placeholder = options.placeholder || "";
-  modalInput.value = options.value || "";
-  modalSubmit.textContent = options.submit || "CREATE";
-  modalUploadWrap.classList.toggle("hidden", !options.showUpload);
-  modalFile.value = "";
-  modalFileName.textContent = options.uploadText || "OPTIONAL";
-  modalBackdrop.classList.remove("hidden");
-  setTimeout(() => modalInput.focus(), 30);
-
-  return new Promise(resolve => { modalResolver = resolve; });
+const mask=`<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke="#5d9fa8" stroke-dasharray="3 6"/><path d="M20 21l17 9 13-14 13 14 17-9-7 37-23 27-23-27z" stroke="#9bcdd0" stroke-width="1.5"/><path d="M27 39l15 5-10 6zm46 0-15 5 10 6z" fill="#df757e"/><path d="M38 61l12-5 12 5-12 15z" stroke="#9bcdd0"/></svg>`;
+function renderDossier(){
+ const r=records.find(x=>x.id===activeId);if(!r)return;
+ const rank=rankOf(r),image=safeImage(r.image),state=states.includes(r.predatoryState)?r.predatoryState:'Not assessed';
+ const pos=filtered.findIndex(x=>x.id===r.id),prev=pos>0?filtered[pos-1]:null,next=pos>=0&&pos<filtered.length-1?filtered[pos+1]:null;
+ $('dossier').innerHTML=`<header class="dossier-top"><div class="dossier-line"><span class="eyebrow">GRM / ${String(r.number).padStart(3,'0')} · ${r.titan?'TITAN CLASS':'SPECIMEN FILE'}</span><div class="dossier-actions"><button class="btn" data-action="bookmark" aria-pressed="${bookmarks.has(r.id)}">${bookmarks.has(r.id)?'★ Saved':'☆ Bookmark'}</button>${isAdmin?'<button class="btn primary" data-action="edit">Edit dossier</button>':''}</div></div><h2 class="dossier-title">${esc(r.title)}</h2><p class="classification">${esc(r.classification)}</p></header><div class="dossier-body"><div class="intel"><div class="intel-panel"><div class="panel-label"><span>Specimen visual</span><span>${image?'On file':'No image'}</span></div>${image?`<div class="specimen"><button data-action="image" aria-label="Open specimen image"><img src="${esc(image)}" alt="${esc(r.title)} specimen"><span class="image-open">EXPAND IMAGE ↗</span></button></div>`:`<div class="specimen empty"><div>${mask}<div class="mono">No field image on record</div></div></div>`}</div><div class="intel-panel"><div class="panel-label"><span>Threat intelligence</span><span class="rank tier-${rank}" title="${esc(rankResponse[rank]||'Not assessed')}">${rank||'—'}</span></div><div class="mono muted" style="margin-bottom:10px">${rank?`${rankLabel[rank]} threat`:'Awaiting threat assessment'}</div>${stats.map(([k,label])=>{const v=normalizeRank(r.grimmStats?.[k]||r[k]);return `<div class="stat-row"><span>${label}</span><span class="rank tier-${v}" title="${esc(rankResponse[v]||'Not assessed')}">${v||'—'}</span><span class="track"><i class="tier-${v}" style="width:${v?(ranks.indexOf(v)+1)/6*100:0}%"></i></span></div>`;}).join('')}<div class="population"><div class="mono muted">Predatory state</div><strong>${esc(state)}</strong>${state==='Extinct'&&r.extinctBy?`<small class="muted">Huntsman: ${esc(r.extinctBy)}</small>`:''}</div></div></div><div class="reading-head"><h3>Port's field notes</h3><div class="dossier-actions"><button class="btn" data-action="smaller" aria-label="Decrease text size">A−</button><button class="btn" data-action="larger" aria-label="Increase text size">A+</button><button class="btn" data-action="collapse">Collapse sections</button></div></div><div class="copy" id="dossierCopy">${renderNotes(r.text)}</div></div><footer class="dossier-footer"><button class="btn" data-action="previous" ${prev?'':'disabled'}>← Previous</button><span class="mono muted">Record ${pad(r.number)} / ${records.length}</span><button class="btn" data-action="next" ${next?'':'disabled'}>Next →</button></footer>`;
+ const img=$('dossier').querySelector('.specimen img');if(img)img.addEventListener('error',()=>{img.closest('.specimen').innerHTML=`<div class="empty-state">Image unavailable</div>`;});
 }
-
-function closeModal(result = null) {
-  modalBackdrop.classList.add("hidden");
-  modalForm.reset();
-  modalFileName.textContent = "OPTIONAL";
-  modalResolver?.(result);
-  modalResolver = null;
-}
-
-modalForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const value = modalInput.value.trim();
-  if (!value) return;
-  closeModal({ value, file: modalFile.files[0] || null });
+function select(id,scroll=true){if(!seedMap.has(id))return;activeId=id;saveLocal('grimm-active-v1',id);renderList();renderDossier();if(scroll)$('dossier').scrollIntoView({block:'start',behavior:'smooth'});}
+function showMessage(id,msg,error=false){const el=$(id);el.textContent=msg;el.classList.toggle('error',error);}
+function setStatus(text,live=false){$('syncStatus').textContent=text;$('syncStatus').classList.toggle('live',live);}
+function applyFont(){document.documentElement.style.setProperty('--reading-size',`${readingSize}px`);saveLocal('grimm-font-v1',readingSize);}
+$('search').addEventListener('input',()=>{renderList();renderDossier();});['kind','sort'].forEach(id=>$(id).addEventListener('change',()=>{renderList();renderDossier();}));
+$('resetFilters').addEventListener('click',()=>{$('search').value='';$('kind').value='all';$('sort').value='number';renderList();renderDossier();});
+$('entries').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id);});
+$('introBtn').addEventListener('click',()=>{$('introCopy').innerHTML=blocks(INTRO);$('introDialog').showModal();});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
+$('dossier').addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;const r=records.find(x=>x.id===activeId);const pos=filtered.findIndex(x=>x.id===activeId);
+ switch(b.dataset.action){case 'bookmark':bookmarks.has(r.id)?bookmarks.delete(r.id):bookmarks.add(r.id);saveLocal('grimm-bookmarks-v1',[...bookmarks]);renderMetrics();renderList();renderDossier();break;
+ case 'previous':if(pos>0)select(filtered[pos-1].id);break;case 'next':if(pos>=0&&filtered[pos+1])select(filtered[pos+1].id);break;
+ case 'smaller':readingSize=Math.max(14,readingSize-1);applyFont();break;case 'larger':readingSize=Math.min(22,readingSize+1);applyFont();break;
+ case 'collapse':{const ds=[...$('dossierCopy').querySelectorAll('details')],open=ds.some(d=>d.open);ds.forEach(d=>d.open=!open);b.textContent=open?'Expand sections':'Collapse sections';break;}
+ case 'image':{const src=safeImage(r.image);if(src){$('largeImage').src=src;$('largeImage').alt=r.title;$('imageTitle').textContent=r.title;$('imageDialog').showModal();}break;}
+ case 'edit':if(isAdmin)openEditor(r);break;}
 });
-$("#modalCancel").addEventListener("click", () => closeModal());
-$("#modalClose").addEventListener("click", () => closeModal());
-modalBackdrop.addEventListener("click", event => { if (event.target === modalBackdrop) closeModal(); });
-modalFile.addEventListener("change", () => {
-  modalFileName.textContent = modalFile.files[0]?.name || "OPTIONAL";
+applyFont();mergeRecords();
+
+// Public reading is immediately available; Firebase is an optional live overlay.
+async function connectFirebase(){
+ try{
+ const version='11.0.2',base=`https://www.gstatic.com/firebasejs/${version}/`;
+ const [appApi,firestoreApi,authenticationApi]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js'),import(base+'firebase-auth.js')]);
+ fs=firestoreApi;authApi=authenticationApi;const app=appApi.initializeApp(CONFIG,'grimm-only');db=fs.getFirestore(app);auth=authApi.getAuth(app);
+ fs.onSnapshot(fs.collection(db,COLLECTION),{includeMetadataChanges:true},snap=>{
+ overrides=new Map(snap.docs.filter(d=>seedMap.has(d.id)).map(d=>[d.id,d.data()]));
+ remoteReady=!snap.metadata.fromCache;setStatus(remoteReady?'Cloud connected':'Cached archive',remoteReady);mergeRecords();
+ },err=>{remoteReady=false;setStatus('Local archive');console.warn('Grimm cloud unavailable:',err);});
+ authApi.onIdTokenChanged(auth,async user=>{currentUser=user;isAdmin=false;try{isAdmin=!!user&&(await user.getIdTokenResult()).claims.grimmAdmin===true;}catch{}updateAdmin();renderDossier();});
+ return true;
+ }catch(err){console.warn('Firebase unavailable; using bundled manuscript.',err);setStatus('Local archive');return false;}
+}
+firebasePromise=connectFirebase();
+function updateAdmin(){
+ $('adminBtn').textContent=isAdmin?'Admin console':'Admin access';$('loginForm').hidden=!!currentUser;$('adminTools').hidden=!currentUser;
+ $('adminIdentity').textContent=currentUser?`${currentUser.email||currentUser.uid}${isAdmin?' · Authorized Grimm administrator':' · No Grimm administrator permission'}`:'';
+ $('importLegacy').disabled=!isAdmin;
+}
+$('adminBtn').addEventListener('click',async()=>{$('adminDialog').showModal();showMessage('adminMessage','Connecting to Firebase…');const ok=await firebasePromise;showMessage('adminMessage',ok?'':'Firebase unavailable. The bundled archive remains readable.',!ok);$('loginSubmit').disabled=!ok;updateAdmin();});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;$('loginSubmit').disabled=true;showMessage('adminMessage','Signing in…');try{const result=await authApi.signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';const token=await result.user.getIdTokenResult(true);currentUser=result.user;isAdmin=token.claims.grimmAdmin===true;updateAdmin();renderDossier();showMessage('adminMessage',isAdmin?'Administrator access granted.':'Signed in, but this account has no grimmAdmin claim.',!isAdmin);}catch(err){showMessage('adminMessage',`Sign-in failed: ${err.code||err.message}`,true);}finally{$('loginSubmit').disabled=false;}});
+$('signOutBtn').addEventListener('click',async()=>{if(auth)await authApi.signOut(auth);showMessage('adminMessage','Signed out.');});
+const rankOptions = value=>['',...ranks].map(v=>`<option value="${v}" ${v===value?'selected':''}>${v?`${v} — ${rankLabel[v]}`:'Not assessed'}</option>`).join('');
+function openEditor(r){
+ editingId=r.id;$('editHeading').textContent=`Edit ${r.title}`;$('editTitle').value=r.title;$('editClass').value=r.classification;$('editText').value=r.text;$('editImage').value=safeImage(r.image);$('editUpload').value='';
+ $('editRatings').innerHTML=`<label>Overall threat<select class="field" id="editThreat">${rankOptions(rankOf(r))}</select></label>`+stats.map(([k,l])=>`<label>${l}<select class="field" id="rating-${k}">${rankOptions(normalizeRank(r.grimmStats?.[k]||r[k]))}</select></label>`).join('');
+ $('editState').innerHTML=['',...states].map(v=>`<option value="${esc(v)}" ${v===(r.predatoryState||'')?'selected':''}>${esc(v||'Not assessed')}</option>`).join('');$('editExtinct').value=r.extinctBy||'';$('extinctLabel').hidden=$('editState').value!=='Extinct';showMessage('editMessage','');$('editDialog').showModal();
+}
+$('editState').addEventListener('change',()=>{$('extinctLabel').hidden=$('editState').value!=='Extinct';});
+async function imageData(file){if(!file.type.startsWith('image/'))throw Error('Choose an image.');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();let ratio=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/webp',.8);if(data.length>550000)data=canvas.toDataURL('image/webp',.55);if(data.length>550000)throw Error('Image too large after compression. Choose a smaller image.');return data;}finally{URL.revokeObjectURL(url);}}
+$('editForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin||!remoteReady){showMessage('editMessage','A connected, authorized administrator is required. No changes were saved.',true);return;}
+ const id=editingId,button=$('saveBtn');button.disabled=true;showMessage('editMessage','Saving…');try{
+ let image=$('editImage').value.trim();if($('editUpload').files[0])image=await imageData($('editUpload').files[0]);if(image&&!safeImage(image))throw Error('Use an HTTPS image URL or a supported image upload.');
+ const title=$('editTitle').value.trim(),classification=$('editClass').value.trim(),text=$('editText').value.trim();if(!title||!text)throw Error('Title and notes are required.');
+ const data={title,classification,text,threatTier:$('editThreat').value,grimmStats:Object.fromEntries(stats.map(([k])=>[k,$(`rating-${k}`).value])),predatoryState:$('editState').value,extinctBy:$('editState').value==='Extinct'?$('editExtinct').value.trim():'',image,updatedAt:fs.serverTimestamp()};
+ if(new TextEncoder().encode(JSON.stringify(data)).length>850000)throw Error('Dossier exceeds the safe Firestore size limit.');
+ await fs.setDoc(fs.doc(db,COLLECTION,id),data);$('editDialog').close();
+ }catch(err){showMessage('editMessage',`Save failed: ${err.message}`,true);}finally{button.disabled=false;}
 });
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !modalBackdrop.classList.contains("hidden")) closeModal();
+// Import ONLY the old Grimm book. Updated manuscript remains the canonical text.
+$('importLegacy').addEventListener('click',async()=>{
+ if(!isAdmin||!remoteReady){showMessage('adminMessage','Connect to Firebase first.',true);return;}
+ const button=$('importLegacy');button.disabled=true;showMessage('adminMessage','Reading legacy Grimm records…');
+ try{
+ const snap=await fs.getDocFromServer(fs.doc(db,'rwby-meta','library'));if(!snap.exists())throw Error('Legacy library document does not exist.');
+ const raw=snap.data().data,library=typeof raw==='string'?JSON.parse(raw):raw;const book=library?.books?.find(b=>b.id==='grimm')||library?.books?.find(b=>b.style==='grimm'||b.category==='grimm');
+ if(!Array.isArray(book?.pages))throw Error('No Grimm pages found in the legacy library.');
+ const byTitle=new Map();for(const page of book.pages){const key=normTitle(page.title);if(key&&!byTitle.has(key))byTitle.set(key,page);}
+ const candidates=SEED.map(r=>[r,byTitle.get(normTitle(r.title))]).filter(([r,p])=>p&&!overrides.has(r.id));
+ if(!candidates.length){showMessage('adminMessage','No new matching dossiers to import. Existing cloud records were not changed.');return;}
+ if(!confirm(`Import metadata for ${candidates.length} matching Grimm dossiers? The new manuscript and existing cloud records will be preserved.`)){showMessage('adminMessage','Import canceled.');return;}
+ let imported=0,skipped=0;
+ for(const [r,p] of candidates){const image=safeImage(p.image);const data={threatTier:normalizeRank(p.threatTier||p.danger||p.grimmStats?.overall),grimmStats:Object.fromEntries(stats.map(([k])=>[k,normalizeRank(p.grimmStats?.[k]||p[k])])),predatoryState:states.includes(p.predatoryState)?p.predatoryState:'',extinctBy:String(p.extinctBy||'').slice(0,160),image:image.length<750000?image:'',updatedAt:fs.serverTimestamp()};
+ const ref=fs.doc(db,COLLECTION,r.id);const created=await fs.runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())return false;tx.set(ref,data);return true;});created?imported++:skipped++;
+ }
+ showMessage('adminMessage',`Imported ${imported} Grimm records; skipped ${skipped} existing records. No legacy books were changed.`);
+ }catch(err){showMessage('adminMessage',`Import stopped: ${err.message}. Successfully imported records, if any, are preserved; you may safely retry.`,true);}finally{button.disabled=!isAdmin;}
 });
-
-function renderStories() {
-  const search = storySearch.value.trim().toLowerCase();
-  const sort = sortSelect.value;
-  let filtered = stories.filter(story => (story.title || "Untitled Story").toLowerCase().includes(search));
-
-  filtered = [...filtered].sort((a, b) => {
-    if (sort === "az") return (a.title || "").localeCompare(b.title || "");
-    if (sort === "za") return (b.title || "").localeCompare(a.title || "");
-    if (sort === "oldest") return timestampToMs(a.createdAt) - timestampToMs(b.createdAt);
-    return timestampToMs(b.createdAt) - timestampToMs(a.createdAt);
-  });
-
-  storyGrid.innerHTML = filtered.map(story => {
-    const cover = story.coverData || story.coverUrl || "";
-    const coverStyle = cover ? `style="background-image:url('${escapeHtml(cover)}')"` : "";
-    const created = story.createdAt?.toDate?.();
-    const dateText = created
-      ? created.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
-      : "NEW FILE";
-
-    return `
-      <button class="story-card ${cover ? "" : "no-cover"}" type="button" data-story-id="${story.id}">
-        <div class="story-card-cover" ${coverStyle}></div>
-        <div class="story-card-arrow">↗</div>
-        <div class="story-card-content">
-          <span class="story-card-kicker">// STORY FILE</span>
-          <h3>${escapeHtml(story.title || "Untitled Story")}</h3>
-          <div class="story-card-meta">ARCHIVED ${escapeHtml(dateText.toUpperCase())}</div>
-        </div>
-      </button>`;
-  }).join("");
-
-  emptyStories.classList.toggle("hidden", stories.length > 0 || search.length > 0);
-  storyGrid.classList.toggle("hidden", filtered.length === 0);
-}
-
-storyGrid.addEventListener("click", event => {
-  const card = event.target.closest(".story-card");
-  if (card) openStory(card.dataset.storyId);
-});
-
-function subscribeToStories() {
-  unsubscribeStories?.();
-  unsubscribeStories = onSnapshot(collection(db, "stories"), snapshot => {
-    stories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderStories();
-    setSync("online", "Synced");
-  }, error => {
-    console.error(error);
-    setSync("error", "Sync error");
-    toast("Firestore denied access. Publish the included firestore.rules file.", "error");
-  });
-}
-
-function dataUrlBytes(dataUrl) {
-  const base64 = String(dataUrl).split(",")[1] || "";
-  return Math.ceil(base64.length * 0.75);
-}
-
-async function fileToCompressedDataUrl(file, options = {}) {
-  if (!file?.type?.startsWith("image/")) throw new Error("Please choose an image file.");
-
-  const maxWidth = options.maxWidth || 1100;
-  const maxHeight = options.maxHeight || 1100;
-  const maxBytes = options.maxBytes || 360000;
-
-  const inputUrl = URL.createObjectURL(file);
-  const image = new Image();
-  image.decoding = "async";
-
-  try {
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = () => reject(new Error("The image could not be opened."));
-      image.src = inputUrl;
-    });
-
-    let scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
-    let quality = 0.86;
-    let dataUrl = "";
-
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const width = Math.max(1, Math.round(image.naturalWidth * scale));
-      const height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d", { alpha: false });
-      ctx.fillStyle = "#11100d";
-      ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(image, 0, 0, width, height);
-      dataUrl = canvas.toDataURL("image/jpeg", quality);
-
-      if (dataUrlBytes(dataUrl) <= maxBytes) return dataUrl;
-      quality = Math.max(0.54, quality - 0.07);
-      scale *= 0.86;
-    }
-
-    if (dataUrlBytes(dataUrl) > maxBytes) throw new Error("Image is still too large after compression.");
-    return dataUrl;
-  } finally {
-    URL.revokeObjectURL(inputUrl);
-  }
-}
-
-async function createStory() {
-  const result = await openModal({
-    eyebrow: "// NEW STORY FILE",
-    title: "CREATE STORY",
-    description: "The story file name is independent from every character name inside it.",
-    label: "STORY / FILE NAME",
-    placeholder: "Jumping Through Mysteries",
-    submit: "CREATE STORY",
-    showUpload: true,
-    uploadText: "OPTIONAL COVER IMAGE"
-  });
-  if (!result) return;
-
-  try {
-    setSync("", "Saving");
-    let coverData = "";
-    if (result.file) {
-      coverData = await fileToCompressedDataUrl(result.file, { maxWidth: 1500, maxHeight: 900, maxBytes: 470000 });
-    }
-
-    const refDoc = await addDoc(collection(db, "stories"), {
-      title: result.value,
-      coverData,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-
-    toast("Story file created.");
-    openStory(refDoc.id);
-  } catch (error) {
-    console.error(error);
-    setSync("error", "Save failed");
-    toast(error.message || "Could not create the story.", "error");
-  }
-}
-
-function openStory(storyId) {
-  flushPendingSave();
-  currentStoryId = storyId;
-  currentStory = null;
-  characters = [];
-  activeCharacterId = null;
-  activeSectionId = null;
-  lastRenderedSectionId = null;
-  showView("editor");
-
-  unsubscribeStory?.();
-  unsubscribeCharacters?.();
-
-  unsubscribeStory = onSnapshot(doc(db, "stories", storyId), snap => {
-    if (!snap.exists()) return goHome();
-    currentStory = { id: snap.id, ...snap.data() };
-    storyTitle.textContent = currentStory.title || "Untitled Story";
-  }, error => {
-    console.error(error);
-    toast("Could not load this story file.", "error");
-  });
-
-  unsubscribeCharacters = onSnapshot(collection(db, "stories", storyId, "characters"), snapshot => {
-    const previousId = activeCharacterId;
-    characters = snapshot.docs
-      .map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-
-    if (!activeCharacterId || !characters.some(c => c.id === activeCharacterId)) {
-      activeCharacterId = characters[0]?.id || null;
-      activeSectionId = null;
-      lastRenderedSectionId = null;
-    }
-
-    renderCharacterSwitcher();
-    renderCharacter(previousId !== activeCharacterId);
-    setSync("online", "Synced");
-  }, error => {
-    console.error(error);
-    toast("Could not load characters.", "error");
-  });
-}
-
-function goHome() {
-  flushPendingSave();
-  unsubscribeStory?.();
-  unsubscribeCharacters?.();
-  unsubscribeStory = null;
-  unsubscribeCharacters = null;
-  currentStoryId = null;
-  currentStory = null;
-  characters = [];
-  activeCharacterId = null;
-  activeSectionId = null;
-  lastRenderedSectionId = null;
-  showView("dashboard");
-}
-
-function renderCharacterSwitcher() {
-  characterSelect.innerHTML = characters.length
-    ? characters.map(c => `<option value="${c.id}" ${c.id === activeCharacterId ? "selected" : ""}>${escapeHtml(c.name || "Unnamed Character")}</option>`).join("")
-    : `<option value="">NO CHARACTERS</option>`;
-  characterSelect.disabled = characters.length === 0;
-  $("#deleteCharacterBtn").disabled = characters.length === 0;
-}
-
-function renderCharacter(force = false) {
-  const character = currentCharacter();
-  const exists = !!character;
-  noCharacters.classList.toggle("hidden", exists);
-  characterWorkspace.classList.toggle("hidden", !exists);
-  if (!character) return;
-
-  characterSerial.textContent = `FILE ${character.id.slice(0, 4).toUpperCase()}`;
-
-  if (force || document.activeElement !== charName) charName.value = character.name || "";
-  if (force || document.activeElement !== charAge) charAge.value = character.age || "";
-  if (force || document.activeElement !== charHeight) charHeight.value = character.height || "";
-
-  const portrait = character.profileData || character.profileUrl || "";
-  if (portrait) {
-    portraitImage.src = portrait;
-    portraitFrame.classList.add("has-image");
-  } else {
-    portraitImage.removeAttribute("src");
-    portraitFrame.classList.remove("has-image");
-  }
-
-  renderCustomFields(character);
-  renderSections(character, force);
-}
-
-function renderCustomFields(character) {
-  const fields = Array.isArray(character.fields) ? character.fields : [];
-  if (!fields.length) {
-    customFields.innerHTML = `<div class="custom-empty">ADD WORLD, POWER, SPECIES, OCCUPATION, WEAPON, AFFILIATION — ANYTHING.</div>`;
-    return;
-  }
-
-  customFields.innerHTML = fields.map(field => `
-    <div class="custom-field" data-field-id="${field.id}">
-      <input class="field-label" value="${escapeHtml(field.label || "")}" placeholder="LABEL" />
-      <input class="field-value" value="${escapeHtml(field.value || "")}" placeholder="VALUE" />
-      <button class="remove-mini" type="button" title="Remove field">×</button>
-    </div>`).join("");
-}
-
-customFields.addEventListener("input", event => {
-  const row = event.target.closest(".custom-field");
-  if (!row) return;
-  if (event.target.classList.contains("field-label")) updateCustomField(row.dataset.fieldId, "label", event.target.value);
-  if (event.target.classList.contains("field-value")) updateCustomField(row.dataset.fieldId, "value", event.target.value);
-});
-customFields.addEventListener("click", event => {
-  const button = event.target.closest(".remove-mini");
-  const row = button?.closest(".custom-field");
-  if (row) removeCustomField(row.dataset.fieldId);
-});
-
-function normaliseSections(character) {
-  const raw = Array.isArray(character.sections) ? character.sections : [];
-  return raw.map(section => ({
-    ...section,
-    id: section.id || uid(),
-    title: section.title || "Untitled Section",
-    contentHtml: section.contentHtml ?? plainTextToHtml(section.content || "")
-  }));
-}
-
-function plainTextToHtml(text) {
-  return escapeHtml(text).replace(/\n/g, "<br>");
-}
-
-function renderSections(character, force = false) {
-  let sections = normaliseSections(character);
-  if (!sections.length) {
-    sections = [
-      { id: uid(), title: "Personality", contentHtml: "" },
-      { id: uid(), title: "Backstory", contentHtml: "" }
-    ];
-    character.sections = sections;
-    scheduleCharacterSave({ sections });
-  }
-
-  if (!activeSectionId || !sections.some(s => s.id === activeSectionId)) {
-    activeSectionId = sections[0].id;
-    lastRenderedSectionId = null;
-  }
-
-  sectionList.innerHTML = sections.map(section => `
-    <button class="section-tab ${section.id === activeSectionId ? "active" : ""}" type="button" data-section-id="${section.id}">
-      ${escapeHtml(section.title || "Untitled Section")}
-    </button>`).join("");
-
-  const active = sections.find(section => section.id === activeSectionId);
-  if (!active) return;
-
-  if (force || document.activeElement !== sectionTitleInput) sectionTitleInput.value = active.title || "";
-
-  const sectionChanged = lastRenderedSectionId !== activeSectionId;
-  if (force || sectionChanged || document.activeElement !== sectionContent) {
-    sectionContent.innerHTML = sanitiseHtml(active.contentHtml || "");
-    lastRenderedSectionId = activeSectionId;
-  }
-
-  $("#deleteSectionBtn").disabled = sections.length <= 1;
-}
-
-sectionList.addEventListener("click", event => {
-  const tab = event.target.closest(".section-tab");
-  if (!tab) return;
-  flushPendingSave();
-  activeSectionId = tab.dataset.sectionId;
-  lastRenderedSectionId = null;
-  renderSections(currentCharacter(), true);
-});
-
-async function createCharacter() {
-  if (!currentStoryId) return;
-  const result = await openModal({
-    eyebrow: "// NEW CHARACTER FILE",
-    title: "ADD CHARACTER",
-    description: "This name belongs only to the character. It will not rename the story file.",
-    label: "CHARACTER NAME",
-    placeholder: "Robert Storm",
-    submit: "ADD CHARACTER"
-  });
-  if (!result) return;
-
-  try {
-    const created = await addDoc(collection(db, "stories", currentStoryId, "characters"), {
-      name: result.value,
-      age: "",
-      height: "",
-      profileData: "",
-      fields: [],
-      sections: [
-        { id: uid(), title: "Personality", contentHtml: "" },
-        { id: uid(), title: "Backstory", contentHtml: "" },
-        { id: uid(), title: "Abilities", contentHtml: "" }
-      ],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-    activeCharacterId = created.id;
-    activeSectionId = null;
-    lastRenderedSectionId = null;
-    toast("Character file created.");
-  } catch (error) {
-    console.error(error);
-    toast("Could not add the character.", "error");
-  }
-}
-
-function scheduleCharacterSave(patch) {
-  const character = currentCharacter();
-  if (!character || !currentStoryId || !activeCharacterId) return;
-  Object.assign(character, patch);
-
-  if (pendingSave && (pendingSave.storyId !== currentStoryId || pendingSave.characterId !== activeCharacterId)) {
-    flushPendingSave();
-  }
-
-  pendingSave = {
-    storyId: currentStoryId,
-    characterId: activeCharacterId,
-    patch: { ...(pendingSave?.patch || {}), ...patch }
-  };
-
-  clearTimeout(saveTimer);
-  setSaveState("saving", "SAVING…");
-  saveTimer = setTimeout(flushPendingSave, 600);
-}
-
-async function flushPendingSave() {
-  clearTimeout(saveTimer);
-  if (!pendingSave) return;
-
-  const payload = pendingSave;
-  pendingSave = null;
-
-  try {
-    await updateDoc(doc(db, "stories", payload.storyId, "characters", payload.characterId), {
-      ...payload.patch,
-      updatedAt: serverTimestamp()
-    });
-    setSaveState("saved", "SAVED");
-  } catch (error) {
-    console.error(error);
-    setSaveState("error", "SAVE FAILED");
-    toast("A change could not be saved.", "error");
-  }
-}
-
-async function updateCharacterNow(patch) {
-  const character = currentCharacter();
-  if (!character || !currentStoryId || !activeCharacterId) return;
-  Object.assign(character, patch);
-  try {
-    setSaveState("saving", "SAVING…");
-    await updateDoc(doc(db, "stories", currentStoryId, "characters", activeCharacterId), {
-      ...patch,
-      updatedAt: serverTimestamp()
-    });
-    setSaveState("saved", "SAVED");
-  } catch (error) {
-    console.error(error);
-    setSaveState("error", "SAVE FAILED");
-    toast("A change could not be saved.", "error");
-  }
-}
-
-function updateCustomField(fieldId, key, value) {
-  const character = currentCharacter();
-  if (!character) return;
-  const fields = (character.fields || []).map(field => field.id === fieldId ? { ...field, [key]: value } : field);
-  character.fields = fields;
-  scheduleCharacterSave({ fields });
-}
-
-async function addCustomField() {
-  const character = currentCharacter();
-  if (!character) return;
-  const result = await openModal({
-    eyebrow: "// EXTRA DATA",
-    title: "ADD FIELD",
-    description: "Create any extra character property you need.",
-    label: "FIELD NAME",
-    placeholder: "Power",
-    submit: "ADD FIELD"
-  });
-  if (!result) return;
-
-  const fields = [...(character.fields || []), { id: uid(), label: result.value, value: "" }];
-  await updateCharacterNow({ fields });
-}
-
-async function removeCustomField(fieldId) {
-  const character = currentCharacter();
-  if (!character) return;
-  const fields = (character.fields || []).filter(field => field.id !== fieldId);
-  await updateCharacterNow({ fields });
-}
-
-async function addSection() {
-  const character = currentCharacter();
-  if (!character) return;
-  const result = await openModal({
-    eyebrow: "// FILE NAVIGATION",
-    title: "ADD SECTION",
-    description: "The new section becomes a tab in the navigation bar above the character file.",
-    label: "SECTION TITLE",
-    placeholder: "Relationships",
-    submit: "ADD SECTION"
-  });
-  if (!result) return;
-
-  const sections = normaliseSections(character);
-  const section = { id: uid(), title: result.value, contentHtml: "" };
-  sections.push(section);
-  activeSectionId = section.id;
-  lastRenderedSectionId = null;
-  await updateCharacterNow({ sections });
-  renderSections(character, true);
-}
-
-async function deleteActiveSection() {
-  const character = currentCharacter();
-  if (!character) return;
-  const sections = normaliseSections(character);
-  if (sections.length <= 1) return;
-  if (!confirm("Delete this section and all of its text?")) return;
-
-  const next = sections.filter(section => section.id !== activeSectionId);
-  activeSectionId = next[0]?.id || null;
-  lastRenderedSectionId = null;
-  await updateCharacterNow({ sections: next });
-  renderSections(character, true);
-}
-
-function updateActiveSection(key, value) {
-  const character = currentCharacter();
-  if (!character) return;
-  const sections = normaliseSections(character).map(section =>
-    section.id === activeSectionId ? { ...section, [key]: value } : section
-  );
-  character.sections = sections;
-  scheduleCharacterSave({ sections });
-
-  if (key === "title") {
-    const tab = sectionList.querySelector(`[data-section-id="${CSS.escape(activeSectionId)}"]`);
-    if (tab) tab.textContent = value || "Untitled Section";
-  }
-}
-
-async function uploadCharacterPortrait(file) {
-  if (!file || !currentStoryId || !activeCharacterId) return;
-  try {
-    setSync("", "Processing image");
-    setSaveState("saving", "PROCESSING IMAGE…");
-    const profileData = await fileToCompressedDataUrl(file, { maxWidth: 900, maxHeight: 1100, maxBytes: 300000 });
-    await updateCharacterNow({ profileData });
-    portraitImage.src = profileData;
-    portraitFrame.classList.add("has-image");
-    setSync("online", "Synced");
-    toast("Portrait saved directly in Firestore.");
-  } catch (error) {
-    console.error(error);
-    setSync("error", "Image failed");
-    toast(error.message || "Could not process the portrait.", "error");
-  } finally {
-    portraitInput.value = "";
-  }
-}
-
-async function editStorySettings() {
-  if (!currentStoryId || !currentStory) return;
-  const result = await openModal({
-    eyebrow: "// STORY FILE SETTINGS",
-    title: "EDIT STORY FILE",
-    description: "This changes the story/file name only. Character names stay untouched.",
-    label: "STORY / FILE NAME",
-    placeholder: "Story title",
-    value: currentStory.title || "",
-    submit: "SAVE STORY",
-    showUpload: true,
-    uploadText: "OPTIONAL REPLACEMENT COVER"
-  });
-  if (!result) return;
-
-  try {
-    const patch = { title: result.value, updatedAt: serverTimestamp() };
-    if (result.file) {
-      setSync("", "Processing cover");
-      patch.coverData = await fileToCompressedDataUrl(result.file, { maxWidth: 1500, maxHeight: 900, maxBytes: 470000 });
-    }
-    await updateDoc(doc(db, "stories", currentStoryId), patch);
-    setSync("online", "Synced");
-    toast("Story file updated.");
-  } catch (error) {
-    console.error(error);
-    toast(error.message || "Could not update the story.", "error");
-  }
-}
-
-async function deleteCurrentCharacter() {
-  if (!currentStoryId || !activeCharacterId) return;
-  const character = currentCharacter();
-  if (!confirm(`Delete ${character?.name || "this character"}? This cannot be undone.`)) return;
-  try {
-    flushPendingSave();
-    await deleteDoc(doc(db, "stories", currentStoryId, "characters", activeCharacterId));
-    activeCharacterId = null;
-    activeSectionId = null;
-    lastRenderedSectionId = null;
-    toast("Character file deleted.");
-  } catch (error) {
-    console.error(error);
-    toast("Could not delete the character.", "error");
-  }
-}
-
-async function deleteCurrentStory() {
-  if (!currentStoryId) return;
-  if (!confirm("Delete this story file and all currently loaded character files? This cannot be undone.")) return;
-  try {
-    flushPendingSave();
-    await Promise.all(characters.map(character =>
-      deleteDoc(doc(db, "stories", currentStoryId, "characters", character.id))
-    ));
-    await deleteDoc(doc(db, "stories", currentStoryId));
-    toast("Story file deleted.");
-    goHome();
-  } catch (error) {
-    console.error(error);
-    toast("Could not delete the story.", "error");
-  }
-}
-
-function sanitiseHtml(html) {
-  const template = document.createElement("template");
-  template.innerHTML = String(html || "");
-  const blocked = ["script", "style", "iframe", "object", "embed", "link", "meta", "form", "input", "button", "textarea", "select"];
-  blocked.forEach(selector => template.content.querySelectorAll(selector).forEach(el => el.remove()));
-
-  template.content.querySelectorAll("*").forEach(el => {
-    [...el.attributes].forEach(attr => {
-      const name = attr.name.toLowerCase();
-      const value = attr.value.trim().toLowerCase();
-      if (name.startsWith("on") || value.startsWith("javascript:")) el.removeAttribute(attr.name);
-      if (name === "style") {
-        const safeStyles = attr.value.split(";").map(rule => rule.trim()).filter(rule => {
-          const prop = rule.split(":")[0]?.trim().toLowerCase();
-          return ["background-color", "font-weight", "font-style", "text-decoration"].includes(prop);
-        });
-        if (safeStyles.length) el.setAttribute("style", safeStyles.join("; "));
-        else el.removeAttribute("style");
-      }
-    });
-  });
-
-  return template.innerHTML;
-}
-
-function saveEditorSelection() {
-  const selection = window.getSelection();
-  if (!selection?.rangeCount) return;
-  const range = selection.getRangeAt(0);
-  if (sectionContent.contains(range.commonAncestorContainer)) savedSelection = range.cloneRange();
-}
-
-function restoreEditorSelection() {
-  if (!savedSelection) return;
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(savedSelection);
-}
-
-function applyFormat(command) {
-  sectionContent.focus();
-  restoreEditorSelection();
-  if (command === "highlight") {
-    document.execCommand("hiliteColor", false, "#7a5424");
-  } else if (command === "bullet") {
-    document.execCommand("insertUnorderedList", false, null);
-  } else {
-    document.execCommand(command, false, null);
-  }
-  saveEditorSelection();
-  updateActiveSection("contentHtml", sanitiseHtml(sectionContent.innerHTML));
-}
-
-function blockForNode(node) {
-  let el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
-  while (el && el !== sectionContent) {
-    if (["DIV", "P", "LI"].includes(el.tagName)) return el;
-    el = el.parentElement;
-  }
-  return sectionContent;
-}
-
-function textBeforeCaretWithin(block, range) {
-  const probe = document.createRange();
-  probe.selectNodeContents(block);
-  probe.setEnd(range.startContainer, range.startOffset);
-  return probe.toString();
-}
-
-function convertDashToBullet(event) {
-  if (event.key !== " " || event.ctrlKey || event.metaKey || event.altKey) return;
-  const selection = window.getSelection();
-  if (!selection?.rangeCount || !selection.isCollapsed) return;
-  const range = selection.getRangeAt(0);
-  if (!sectionContent.contains(range.startContainer)) return;
-
-  const block = blockForNode(range.startContainer);
-  if (!block || block.tagName === "LI") return;
-  const before = textBeforeCaretWithin(block, range);
-  if (before !== "-") return;
-
-  event.preventDefault();
-  const remove = document.createRange();
-  remove.selectNodeContents(block);
-  remove.setEnd(range.startContainer, range.startOffset);
-  remove.deleteContents();
-
-  const place = document.createRange();
-  place.selectNodeContents(block);
-  place.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(place);
-  document.execCommand("insertUnorderedList", false, null);
-  updateActiveSection("contentHtml", sanitiseHtml(sectionContent.innerHTML));
-}
-
-$$('.format-btn').forEach(button => {
-  button.addEventListener("mousedown", event => {
-    event.preventDefault();
-    applyFormat(button.dataset.command);
-  });
-});
-sectionContent.addEventListener("mouseup", saveEditorSelection);
-sectionContent.addEventListener("keyup", saveEditorSelection);
-sectionContent.addEventListener("keydown", convertDashToBullet);
-sectionContent.addEventListener("input", () => {
-  updateActiveSection("contentHtml", sanitiseHtml(sectionContent.innerHTML));
-  saveEditorSelection();
-});
-sectionContent.addEventListener("paste", event => {
-  // Paste as plain text so public collaborators cannot inject scripts/styles.
-  event.preventDefault();
-  const text = event.clipboardData?.getData("text/plain") || "";
-  document.execCommand("insertText", false, text);
-});
-
-storySearch.addEventListener("input", renderStories);
-sortSelect.addEventListener("change", renderStories);
-$("#newStoryBtn").addEventListener("click", createStory);
-$("#emptyNewStoryBtn").addEventListener("click", createStory);
-$("#homeBtn").addEventListener("click", goHome);
-$("#backBtn").addEventListener("click", goHome);
-$("#newCharacterBtn").addEventListener("click", createCharacter);
-$("#emptyNewCharacterBtn").addEventListener("click", createCharacter);
-$("#deleteCharacterBtn").addEventListener("click", deleteCurrentCharacter);
-$("#storySettingsBtn").addEventListener("click", editStorySettings);
-$("#deleteStoryBtn").addEventListener("click", deleteCurrentStory);
-$("#addFieldBtn").addEventListener("click", addCustomField);
-$("#addSectionBtn").addEventListener("click", addSection);
-$("#deleteSectionBtn").addEventListener("click", deleteActiveSection);
-
-characterSelect.addEventListener("change", () => {
-  flushPendingSave();
-  activeCharacterId = characterSelect.value;
-  activeSectionId = null;
-  lastRenderedSectionId = null;
-  renderCharacter(true);
-});
-
-charName.addEventListener("input", () => scheduleCharacterSave({ name: charName.value }));
-charAge.addEventListener("input", () => scheduleCharacterSave({ age: charAge.value }));
-charHeight.addEventListener("input", () => scheduleCharacterSave({ height: charHeight.value }));
-sectionTitleInput.addEventListener("input", () => updateActiveSection("title", sectionTitleInput.value));
-portraitInput.addEventListener("change", () => uploadCharacterPortrait(portraitInput.files[0]));
-
-window.addEventListener("beforeunload", () => {
-  if (pendingSave) flushPendingSave();
-});
-
-// Public mode: no Authentication required. Anyone with the site URL can read/edit.
-setSync("", "Connecting");
-subscribeToStories();

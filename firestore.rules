@@ -1,12 +1,43 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /stories/{storyId} {
-      allow read, write: if true;
-      match /{document=**} {
-        allow read, write: if true;
-      }
+    function grimmAdmin() {
+      return request.auth != null && request.auth.token.grimmAdmin == true;
     }
+    function validGrimmId(id) {
+      return id.matches('grimm-(00[1-9]|0[1-6][0-9]|07[0-3])');
+    }
+    function validTier(tier) {
+      return tier in ['', 'E', 'D', 'C', 'B', 'A', 'S'];
+    }
+    function validStats(s) {
+      return s is map && s.keys().hasOnly(['power','durability','speed','intelligence','adaptability','pressure'])
+        && validTier(s.get('power','')) && validTier(s.get('durability',''))
+        && validTier(s.get('speed','')) && validTier(s.get('intelligence',''))
+        && validTier(s.get('adaptability','')) && validTier(s.get('pressure',''));
+    }
+    function validDossier(d) {
+      return d.keys().hasOnly(['title','classification','text','threatTier','grimmStats','predatoryState','extinctBy','image','updatedAt'])
+        && d.get('title','') is string && d.get('title','').size() <= 160
+        && d.get('classification','') is string && d.get('classification','').size() <= 300
+        && d.get('text','') is string && d.get('text','').size() <= 150000
+        && validTier(d.get('threatTier','')) && validStats(d.get('grimmStats',{}))
+        && d.get('predatoryState','') in ['', 'Abundant', 'Uncommon', 'Rare', 'Near-Extinct', 'Last Member of the Species', 'Extinct']
+        && d.get('extinctBy','') is string && d.get('extinctBy','').size() <= 160
+        && d.get('image','') is string && d.get('image','').size() <= 750000
+        && d.get('updatedAt', request.time) == request.time;
+    }
+    // Public, read-only dossiers; only trusted Firebase custom-claim admins may write.
+    match /grimm-library/{id} {
+      allow read: if true;
+      allow create, update: if grimmAdmin() && validGrimmId(id) && validDossier(request.resource.data);
+      allow delete: if false;
+    }
+    // Temporary, read-only access for authorized legacy migration. Never expose the mixed library publicly.
+    match /rwby-meta/library {
+      allow get: if grimmAdmin();
+    }
+    // Everything not explicitly permitted is denied. Merge these match blocks into
+    // existing campaign rules if this Firebase project hosts other functionality.
   }
 }
