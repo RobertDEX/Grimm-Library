@@ -17,10 +17,11 @@ service cloud.firestore {
         && validTier(s.get('adaptability','')) && validTier(s.get('pressure',''));
     }
     function validDossier(d) {
-      return d.keys().hasOnly(['title','classification','text','threatTier','grimmStats','predatoryState','extinctBy','image','updatedAt'])
+      return d.keys().hasOnly(['title','classification','text','abilities','threatTier','grimmStats','predatoryState','extinctBy','image','updatedAt'])
         && d.get('title','') is string && d.get('title','').size() <= 160
         && d.get('classification','') is string && d.get('classification','').size() <= 300
         && d.get('text','') is string && d.get('text','').size() <= 150000
+        && d.get('abilities','') is string && d.get('abilities','').size() <= 30000
         && validTier(d.get('threatTier','')) && validStats(d.get('grimmStats',{}))
         && d.get('predatoryState','') in ['', 'Abundant', 'Uncommon', 'Rare', 'Near-Extinct', 'Last Member of the Species', 'Extinct']
         && d.get('extinctBy','') is string && d.get('extinctBy','').size() <= 160
